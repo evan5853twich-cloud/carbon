@@ -101,6 +101,11 @@ public final class CarbonLauncher {
         List<URL> urls = new ArrayList<>();
         urls.add(options.gameJar.toUri().toURL());
         for (Path library : options.libraries) urls.add(library.toUri().toURL());
+        if (options.classpathFile != null) {
+            for (String line : Files.readAllLines(options.classpathFile)) {
+                if (!line.isBlank()) urls.add(Path.of(line.trim()).toUri().toURL());
+            }
+        }
 
         VersionContribution contribution = VersionRegistry.contribution(profile.id()).orElseThrow();
         TransformerChain chain = new TransformerChain(logger);
@@ -115,6 +120,7 @@ public final class CarbonLauncher {
             throws Exception {
         String mainClass = side == CarbonEnvironment.CLIENT ? profile.clientMain() : profile.serverMain();
         logger.info("Handing off to " + mainClass);
+        Thread.currentThread().setContextClassLoader(gameLoader);
         Class<?> main = Class.forName(mainClass, true, gameLoader);
         main.getMethod("main", String[].class).invoke(null, (Object) options.gameArgs.toArray(String[]::new));
     }
@@ -124,6 +130,7 @@ public final class CarbonLauncher {
         String version;
         String gameJarArg;
         Path gameJar;
+        Path classpathFile;
         CarbonEnvironment side = CarbonEnvironment.CLIENT;
         Path modsDir = Path.of("mods");
         boolean dryRun;
@@ -149,6 +156,7 @@ public final class CarbonLauncher {
                     case "--mods" -> options.modsDir = Path.of(next(args, ++i, arg));
                     case "--game-jar" -> options.gameJarArg = next(args, ++i, arg);
                     case "--library" -> options.libraries.add(Path.of(next(args, ++i, arg)));
+                    case "--classpath-file" -> options.classpathFile = Path.of(next(args, ++i, arg));
                     case "--dry-run" -> options.dryRun = true;
                     case "--list-versions" -> options.listVersions = true;
                     case "--" -> gameArgsStarted = true;

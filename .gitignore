@@ -5,3 +5,6 @@ run/
 *.log
 .idea/
 .vscode/
+
+# Generated launcher logs
+carbon-launcher/logs/
