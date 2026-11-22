@@ -6,6 +6,7 @@ import dev.carbon.core.transform.TransformContext;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FrameNode;
@@ -30,15 +31,20 @@ import java.util.Set;
  *       payloads can be encoded without a ClassCastException.</li>
  *   <li>{@code ClientConfigurationPacketListenerImpl.handleCustomPayload} calls
  *       the bootstrap, which answers every handshake payload the server sends.</li>
- *   <li>{@code ClientCommonPacketListenerImpl.handlePing} suppresses the two
- *       sentinel pongs that would otherwise make modded servers continue as if
- *       the client were vanilla.</li>
+ *   <li>{@code ClientCommonPacketListenerImpl.handlePing} suppresses Fabric's
+ *       sentinel pong, which would otherwise make the server continue as if the
+ *       client were vanilla. Bad Packets' sentinel pong is intentionally kept:
+ *       it is the vanilla-compatible completion of its configuration task.</li>
  * </ol>
  */
 public final class FiberHandshakeHook implements ClassTransformer {
     private static final String CODEC_OWNER = "net/minecraft/network/protocol/common/custom/CustomPacketPayload";
     private static final String CONFIG_OWNER = "net/minecraft/client/multiplayer/ClientConfigurationPacketListenerImpl";
     private static final String COMMON_OWNER = "net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl";
+    private static final String RECIPE_OWNER = "net/minecraft/network/protocol/game/ClientboundUpdateRecipesPacket";
+    private static final String COMMAND_OWNER = "net/minecraft/network/protocol/game/ClientboundCommandsPacket";
+    private static final String REGISTRY_LOADER_OWNER = "net/minecraft/resources/RegistryDataLoader";
+    private static final String TAG_COLLECTOR_OWNER = "net/minecraft/client/multiplayer/TagCollector";
     private static final String BOOTSTRAP = "dev/carbon/ingame/FiberHandshakeBootstrap";
 
     private static final String CODEC_DESC =
@@ -65,6 +71,7 @@ public final class FiberHandshakeHook implements ClassTransformer {
     private static final String RESET_CHAT_DESC =
             "(Lnet/minecraft/network/protocol/configuration/ClientboundResetChatPacket;)V";
     private static final String SEND_DESC = "(Lnet/minecraft/network/protocol/Packet;)V";
+    private static final String SHOULD_HANDLE_DESC = "(Lnet/minecraft/network/protocol/Packet;)Z";
     private static final String PACK_PUSH_DESC =
             "(Lnet/minecraft/network/protocol/common/ClientboundResourcePackPushPacket;)V";
     private static final String PACK_POP_DESC =
@@ -74,6 +81,12 @@ public final class FiberHandshakeHook implements ClassTransformer {
     private static final String DISCONNECT_PACKET_DESC =
             "(Lnet/minecraft/network/protocol/common/ClientboundDisconnectPacket;)V";
     private static final String DEFERRED_FIELD = "deferredPackets";
+    private static final String REGISTRY_LOAD_DESC =
+            "(Lnet/minecraft/resources/RegistryDataLoader$LoadingFunction;"
+                    + "Lnet/minecraft/core/RegistryAccess;"
+                    + "Ljava/util/List;)Lnet/minecraft/core/RegistryAccess$Frozen;";
+    private static final String APPLY_TAGS_DESC =
+            "(Lnet/minecraft/core/RegistryAccess;Ljava/util/function/Predicate;)V";
 
     private final CarbonLogger logger;
 
@@ -88,7 +101,8 @@ public final class FiberHandshakeHook implements ClassTransformer {
 
     @Override
     public Set<String> targets() {
-        return Set.of(CODEC_OWNER, CONFIG_OWNER, COMMON_OWNER);
+        return Set.of(CODEC_OWNER, CONFIG_OWNER, COMMON_OWNER, RECIPE_OWNER, COMMAND_OWNER,
+                REGISTRY_LOADER_OWNER, TAG_COLLECTOR_OWNER);
     }
 
     @Override
@@ -146,6 +160,7 @@ public final class FiberHandshakeHook implements ClassTransformer {
             }
             traceArgument(ping, "Inbound ping");
             traceArgument(find(node, "handleKeepAlive", KEEPALIVE_DESC), "Inbound keepalive");
+            traceArgument(find(node, "shouldHandleMessage", SHOULD_HANDLE_DESC), "Inbound packet");
             traceDeferred(find(node, "sendDeferredPackets", "()V"));
 
             MethodNode disconnect = find(node, "onDisconnect", DISCONNECT_DESC);
@@ -201,11 +216,85 @@ public final class FiberHandshakeHook implements ClassTransformer {
             trace(node, "handleSelectKnownPacks", KNOWN_PACKS_DESC, "Configuration stage: known packs");
             trace(node, "handleResetChat", RESET_CHAT_DESC, "Configuration stage: reset chat");
             trace(node, "handleConfigurationFinished", FINISH_DESC, "Configuration stage: FINISH");
+        } else if (RECIPE_OWNER.equals(node.name)) {
+            if (!installOptionalCodec(node, RECIPE_OWNER, "installRecipeCodec")) return bytecode;
+        } else if (COMMAND_OWNER.equals(node.name)) {
+            if (!installOptionalCodec(node, COMMAND_OWNER, "installCommandCodec")) return bytecode;
+        } else if (REGISTRY_LOADER_OWNER.equals(node.name)) {
+            installRegistryErrorTolerance(node);
+        } else if (TAG_COLLECTOR_OWNER.equals(node.name)) {
+            installTagFilter(node);
         }
 
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);
         return writer.toByteArray();
+    }
+
+    private void installTagFilter(ClassNode node) {
+        MethodNode apply = find(node, "applyTags", APPLY_TAGS_DESC);
+        if (apply == null) {
+            logger.warn("TagCollector.applyTags not found — modded tag groups remain fatal");
+            return;
+        }
+        InsnList sanitize = new InsnList();
+        sanitize.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        sanitize.add(new FieldInsnNode(Opcodes.GETFIELD, TAG_COLLECTOR_OWNER, "tags", "Ljava/util/Map;"));
+        sanitize.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        sanitize.add(new MethodInsnNode(Opcodes.INVOKESTATIC, BOOTSTRAP,
+                "sanitizeTags", "(Ljava/util/Map;Lnet/minecraft/core/RegistryAccess;)V", false));
+        apply.instructions.insert(sanitize);
+        logger.info("Installed tolerant modded tag loading");
+    }
+
+    private void installRegistryErrorTolerance(ClassNode node) {
+        MethodNode load = find(node, "load", REGISTRY_LOAD_DESC);
+        if (load == null) {
+            logger.warn("RegistryDataLoader.load not found — strict modded registry errors remain");
+            return;
+        }
+        for (AbstractInsnNode insn : load.instructions) {
+            if (insn instanceof MethodInsnNode call
+                    && call.getOpcode() == Opcodes.INVOKEINTERFACE
+                    && "java/util/Map".equals(call.owner)
+                    && "isEmpty".equals(call.name)
+                    && "()Z".equals(call.desc)) {
+                InsnList sanitize = new InsnList();
+                sanitize.add(new VarInsnNode(Opcodes.ALOAD, 3));
+                sanitize.add(new MethodInsnNode(Opcodes.INVOKESTATIC, BOOTSTRAP,
+                        "sanitizeRegistryErrors", "(Ljava/util/Map;)V", false));
+                load.instructions.insertBefore(insn, sanitize);
+                logger.info("Installed tolerant modded registry loading");
+                return;
+            }
+        }
+        logger.warn("Registry error check not found — strict modded registry errors remain");
+    }
+
+    private boolean installOptionalCodec(ClassNode node, String owner, String bootstrapMethod) {
+        MethodNode clinit = find(node, "<clinit>", "()V");
+        FieldInsnNode putCodec = null;
+        if (clinit != null) {
+            for (AbstractInsnNode insn : clinit.instructions) {
+                if (insn instanceof FieldInsnNode field
+                        && field.getOpcode() == Opcodes.PUTSTATIC
+                        && owner.equals(field.owner)
+                        && "STREAM_CODEC".equals(field.name)) {
+                    putCodec = field;
+                    break;
+                }
+            }
+        }
+        if (putCodec == null) {
+            logger.warn("Optional codec not found in " + owner + " — strict decoding remains");
+            return false;
+        }
+        clinit.instructions.insertBefore(putCodec, new MethodInsnNode(Opcodes.INVOKESTATIC,
+                BOOTSTRAP, bootstrapMethod,
+                "(Lnet/minecraft/network/codec/StreamCodec;)Lnet/minecraft/network/codec/StreamCodec;",
+                false));
+        logger.info("Installed optional codec in " + owner);
+        return true;
     }
 
     private static void trace(ClassNode node, String name, String desc, String message) {

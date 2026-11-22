@@ -3,15 +3,18 @@ package dev.carbon.ingame;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
+import com.mojang.brigadier.tree.RootCommandNode;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.carbon.api.CarbonLogger;
 import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.network.DisconnectionDetails;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
@@ -22,9 +25,12 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ClientboundPingPacket;
+import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
+import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -77,6 +83,9 @@ public final class FiberHandshakeBootstrap {
     private enum Loader { UNKNOWN, NEOFORGE, FABRIC }
 
     private static volatile Loader loader = Loader.UNKNOWN;
+    /** Ad-hoc channels the server told us it listens to on minecraft:custom_payload. */
+    private static final Set<String> SERVER_REGISTER_CHANNELS =
+            java.util.Collections.synchronizedSet(new LinkedHashSet<>());
     private static int reconnectAttempts = 0;
     private static final java.util.concurrent.atomic.AtomicBoolean RECONNECT_SCHEDULED =
             new java.util.concurrent.atomic.AtomicBoolean(false);
@@ -130,7 +139,15 @@ public final class FiberHandshakeBootstrap {
             // through the NeoForge registry. Marking it optional here is harmless on
             // servers that do not use it.
             new Channel("badpackets:channel_sync", 4, "1", null, true),
-            new Channel("badpackets:channel_sync", 1, "1", null, true)
+            new Channel("badpackets:channel_sync", 1, "1", null, true),
+            // Framework's own configuration task sends these payloads and finishes
+            // the task immediately. They must be negotiated or the server throws
+            // "Payload framework:configuration/config_data may not be sent".
+            new Channel("framework:configuration/config_data", 4, "1", PacketFlow.CLIENTBOUND.ordinal(), true),
+            new Channel("framework:configuration/synced_entity_data", 4, "1", PacketFlow.CLIENTBOUND.ordinal(), true),
+            new Channel("framework:configuration/ack", 4, "1", PacketFlow.SERVERBOUND.ordinal(), true),
+            new Channel("framework:play/update_entity_data", 1, "1", PacketFlow.CLIENTBOUND.ordinal(), true),
+            new Channel("framework:play/sync_config_data", 1, "1", PacketFlow.CLIENTBOUND.ordinal(), true)
     },
             // Built-in compatibility catalog for common server libraries. "Missing"
             // failures do not carry version/flow values, so these known shapes let
@@ -140,7 +157,17 @@ public final class FiberHandshakeBootstrap {
             known("rechiseled:main", "1", null),
             known("owo:handshake", "1.0.0", null),
             known("owo:handshake_off", "1.0.0", PacketFlow.CLIENTBOUND),
-            known("backpacked:play/ack", "1", PacketFlow.SERVERBOUND)
+            known("backpacked:play/ack", "1", PacketFlow.SERVERBOUND),
+            // Channels observed on public NeoForge servers that do not publish
+            // version/flow in a missing-channel failure. Empty values are safe
+            // for mods that negotiate with no version or flow; a mismatch failure
+            // teaches Fiber the exact values.
+            known("enderstorage:network", "", null),
+            known("trashcans:main", "", null),
+            known("mekanism:batch_security", "", null),
+            known("itemcollectors:main", "", null),
+            known("wirelesschargers:main", "", null),
+            known("simplemagnets:main", "", null)
     );
 
     private static Channel[] concatChannels(Channel[] first, Channel[]... groups) {
@@ -163,6 +190,21 @@ public final class FiberHandshakeBootstrap {
                 new Channel(id, ConnectionProtocol.CONFIGURATION.ordinal(), version, ordinal, true),
                 new Channel(id, ConnectionProtocol.PLAY.ordinal(), version, ordinal, true)
         };
+    }
+
+    private static int channelScore(Channel channel) {
+        return (channel.flow() == null ? 0 : 2) + (channel.version().isBlank() ? 0 : 1);
+    }
+
+    /** Known flow for a bundled channel, used when caching negotiated versions. */
+    private static String knownFlow(String id, String protocol) {
+        for (Channel channel : BUILT_IN) {
+            if (channel.id().equals(id) && protocol.equals(protocolName(channel.protocol()))
+                    && channel.flow() != null) {
+                return channel.flow() == PacketFlow.CLIENTBOUND.ordinal() ? "CLIENTBOUND" : "SERVERBOUND";
+            }
+        }
+        return "NONE";
     }
 
     private static final Set<String> INITIAL_VANILLA_CHANNELS = Set.of(
@@ -209,7 +251,12 @@ public final class FiberHandshakeBootstrap {
                 "owo:handshake",
                 "owo:handshake_off",
                 "backpacked:play/sync_backpacks",
-                "backpacked:play/ack")) {
+                "backpacked:play/ack",
+                "framework:configuration/config_data",
+                "framework:configuration/synced_entity_data",
+                "framework:configuration/ack",
+                "framework:play/update_entity_data",
+                "framework:play/sync_config_data")) {
             register(id);
         }
         // Cache entries need a codec too: otherwise a mod's configuration task
@@ -259,16 +306,97 @@ public final class FiberHandshakeBootstrap {
     }
 
     /**
-     * Bad Packets finishes its configuration task when the client echoes
-     * badpackets:channel_sync, and uses this sentinel ping to tell a real Bad
-     * Packets client to suppress the vanilla pong. Vanilla must do the same;
-     * otherwise the pong finishes the task early and the echo finishes it a
-     * second time while another mod's task is active. Fabric API uses the same
-     * trick: its register reply is what continues CONFIGURATION, so a vanilla
-     * pong would make the server treat us as a vanilla client.
+     * Modded servers send recipes whose ingredient/item ids do not exist on a
+     * vanilla client, so the vanilla decoder disconnects before Fiber can help.
+     * On a modded connection consume the packet body and install an empty recipe
+     * list; vanilla connections keep the original codec.
+     */
+    public static StreamCodec<RegistryFriendlyByteBuf, ClientboundUpdateRecipesPacket>
+            installRecipeCodec(StreamCodec<RegistryFriendlyByteBuf, ClientboundUpdateRecipesPacket> original) {
+        return new StreamCodec<>() {
+            @Override
+            public void encode(RegistryFriendlyByteBuf buffer, ClientboundUpdateRecipesPacket packet) {
+                original.encode(buffer, packet);
+            }
+
+            @Override
+            public ClientboundUpdateRecipesPacket decode(RegistryFriendlyByteBuf buffer) {
+                if (loader == Loader.UNKNOWN) return original.decode(buffer);
+                int count = buffer.readVarInt();
+                LOG.info("Discarding " + count + " server recipes unsupported by this client");
+                buffer.skipBytes(buffer.readableBytes());
+                return new ClientboundUpdateRecipesPacket(List.of());
+            }
+        };
+    }
+
+    /**
+     * Modded servers register extra command nodes, so a vanilla command-tree
+     * decoder leaves trailing bytes and disconnects. Install an empty tree for
+     * modded connections while leaving vanilla servers unchanged.
+     */
+    public static StreamCodec<FriendlyByteBuf, ClientboundCommandsPacket>
+            installCommandCodec(StreamCodec<FriendlyByteBuf, ClientboundCommandsPacket> original) {
+        return new StreamCodec<>() {
+            @Override
+            public void encode(FriendlyByteBuf buffer, ClientboundCommandsPacket packet) {
+                original.encode(buffer, packet);
+            }
+
+            @Override
+            public ClientboundCommandsPacket decode(FriendlyByteBuf buffer) {
+                if (loader == Loader.UNKNOWN) return original.decode(buffer);
+                buffer.skipBytes(buffer.readableBytes());
+                LOG.info("Discarding server command tree unsupported by this client");
+                return new ClientboundCommandsPacket(new RootCommandNode<>());
+            }
+        };
+    }
+
+    /**
+     * Modded servers publish registry values that reference mod ids the vanilla
+     * client cannot resolve. Vanilla treats those parse errors as fatal during
+     * CONFIGURATION, before Fiber can reach PLAY. On a detected modded
+     * connection, clear the error map so the already-loaded vanilla entries are
+     * used and the unsupported mod entries are simply ignored. Vanilla
+     * connections keep the strict behavior.
+     */
+    public static void sanitizeRegistryErrors(Map<?, ?> errors) {
+        if (loader != Loader.UNKNOWN && !errors.isEmpty()) {
+            LOG.info("Ignoring " + errors.size()
+                    + " modded registry entries unsupported by this client");
+            errors.clear();
+        }
+    }
+
+    /**
+     * Modded servers also publish tags for registries the vanilla client does
+     * not have. Applying them calls RegistryAccess.registryOrThrow and kills the
+     * connection, so drop those tag groups on modded connections only.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void sanitizeTags(Map<?, ?> tags, RegistryAccess access) {
+        if (loader == Loader.UNKNOWN) return;
+        int before = tags.size();
+        tags.keySet().removeIf(key -> access.registry((ResourceKey) key).isEmpty());
+        int removed = before - tags.size();
+        if (removed > 0) {
+            LOG.info("Ignoring " + removed + " modded tag registry groups unsupported by this client");
+        }
+    }
+
+    /**
+     * Bad Packets sends a sentinel ping alongside its channel-sync payload. Its
+     * server handler finishes the configuration task when the client returns a
+     * vanilla pong with that id, which is also the vanilla-client compatibility
+     * path. We therefore let the vanilla pong through and do not echo the
+     * channel-sync payload; doing both would finish the task twice.
+     *
+     * Fabric API uses the same trick, but its register reply is what continues
+     * CONFIGURATION, so there the vanilla pong must stay suppressed.
      */
     public static boolean shouldIgnorePing(ClientboundPingPacket packet) {
-        return packet.getId() == BAD_PACKETS_PING_SENTINEL || packet.getId() == FABRIC_PING_SENTINEL;
+        return packet.getId() == FABRIC_PING_SENTINEL;
     }
 
     /** Diagnostic hook for vanilla CONFIGURATION packet stages. */
@@ -331,6 +459,7 @@ public final class FiberHandshakeBootstrap {
     /** Called from an ASM patch at the start of the common disconnect handler. */
     public static void onDisconnect(ClientCommonPacketListenerImpl listener, DisconnectionDetails details) {
         loader = Loader.UNKNOWN;
+        SERVER_REGISTER_CHANNELS.clear();
         // Only retry the launcher's quick-play target. Once PLAY is reached the
         // listener becomes ClientPacketListener, and manual disconnects are left alone.
         if (!autoReconnect || listener instanceof ClientPacketListener) return;
@@ -347,6 +476,9 @@ public final class FiberHandshakeBootstrap {
         String id = fiber.type().id().toString();
         LOG.info("Handshake payload " + id + " (" + fiber.body().length + " bytes)");
         detectLoader(id, fiber.body());
+        if (id.equals("minecraft:register")) {
+            for (String channel : splitChannels(fiber.body())) SERVER_REGISTER_CHANNELS.add(channel);
+        }
         try {
             switch (id) {
                 // NeoForge path. Leave this byte-for-byte compatible with the
@@ -364,16 +496,20 @@ public final class FiberHandshakeBootstrap {
                         send(listener, "neoforge:known_registry_data_maps_reply", new byte[]{0});
                 case "neoforge:frozen_registry_sync_completed" ->
                         send(listener, "neoforge:frozen_registry_sync_completed", new byte[0]);
-                // Bad Packets waits for the client to echo its initial channel-sync body
-                // before its configuration task finishes. SINGLE updates (0) need no reply.
+                // Bad Packets' server finishes CallbackTask on either the vanilla
+                // pong for its sentinel ping or an echo of this payload. We let the
+                // vanilla pong do it, so only re-register the channel here; echoing
+                // too would finish the task a second time during another mod's task.
                 case "badpackets:channel_sync" -> {
                     if (fiber.body().length > 0 && fiber.body()[0] == 1) {
-                        send(listener, "badpackets:channel_sync", fiber.body());
+                        send(listener, "minecraft:register",
+                                "badpackets:channel_sync\0".getBytes(StandardCharsets.UTF_8));
                     }
                 }
-                // Framework-based mods (Backpacked) send a configuration task and wait for
-                // an empty ack on the sibling /ack channel before finishing CONFIGURATION.
-                case "backpacked:play/sync_backpacks" -> send(listener, "backpacked:play/ack", new byte[0]);
+                // Framework finishes its configuration task on the server immediately
+                // after sending this payload. An /ack reply is unnecessary and can be
+                // rejected as unexpected, so just consume the payload.
+                case "backpacked:play/sync_backpacks" -> LOG.info("Consumed Backpacked configuration sync");
                 case "neoforge:modded_network_setup_failed" ->
                         LOG.warn("Channel negotiation failed: " + preview(fiber.body()));
 
@@ -442,8 +578,20 @@ public final class FiberHandshakeBootstrap {
 
     /** Client -> server channel advertisement for the initial neoforge:register query. */
     private static byte[] queryBody() throws IOException {
-        List<Channel> channels = new ArrayList<>(List.of(BUILT_IN));
-        channels.addAll(cachedChannels());
+        // The cache can contain a flow-less duplicate of a built-in channel. NeoForge
+        // negotiates every duplicate separately and rejects the one without a flow,
+        // so collapse to one component per id/protocol and keep the most specific.
+        Map<String, Channel> merged = new LinkedHashMap<>();
+        List<Channel> candidates = new ArrayList<>(List.of(BUILT_IN));
+        candidates.addAll(cachedChannels());
+        for (Channel channel : candidates) {
+            String key = channel.id() + "|" + channel.protocol();
+            Channel existing = merged.get(key);
+            if (existing == null || channelScore(channel) > channelScore(existing)) {
+                merged.put(key, channel);
+            }
+        }
+        List<Channel> channels = new ArrayList<>(merged.values());
 
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         DataOutputStream out = new DataOutputStream(bytes);
@@ -472,7 +620,12 @@ public final class FiberHandshakeBootstrap {
     private static byte[] minecraftRegisterBody() {
         Set<String> ids = new LinkedHashSet<>(INITIAL_VANILLA_CHANNELS);
         for (Channel channel : BUILT_IN) ids.add(channel.id());
-        for (Channel channel : cachedChannels()) ids.add(channel.id());
+        // NeoForge caps ad-hoc channels at 2048 by default. Advertising the whole
+        // learned catalog here would trip that limit; only echo what the server
+        // actually registered, plus the handshake channels Fiber answers.
+        synchronized (SERVER_REGISTER_CHANNELS) {
+            ids.addAll(SERVER_REGISTER_CHANNELS);
+        }
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         for (String id : ids) {
             bytes.writeBytes(id.getBytes(StandardCharsets.UTF_8));
@@ -481,6 +634,23 @@ public final class FiberHandshakeBootstrap {
         byte[] body = bytes.toByteArray();
         LOG.info("Sent minecraft:register with " + ids.size() + " channels");
         return body;
+    }
+
+    /** Parse Dinnerbone-style NUL-delimited channel names from a register payload. */
+    private static List<String> splitChannels(byte[] body) {
+        List<String> result = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        for (byte value : body) {
+            char c = (char) (value & 0xFF);
+            if (c == '\0') {
+                if (!current.isEmpty()) result.add(current.toString());
+                current.setLength(0);
+            } else {
+                current.append(c);
+            }
+        }
+        if (!current.isEmpty()) result.add(current.toString());
+        return result;
     }
 
     /**
@@ -716,9 +886,26 @@ public final class FiberHandshakeBootstrap {
         boolean changed = false;
         for (Failure failure : failures) {
             ensureCodec(failure.id());
-            // "missing" failures contain no version or flow. Writing an empty
-            // placeholder cannot satisfy the server and poisons the shared cache.
-            if (failure.missing()) continue;
+            if (failure.missing()) {
+                // The failure payload only carries an id here. NeoForge negotiates
+                // CONFIGURATION and PLAY separately, so advertise an empty optional
+                // component in both. Servers with no version/flow accept it directly;
+                // servers that require either report it on the next reconnect and
+                // Fiber learns the exact value then. Extra optional channels are
+                // dropped harmlessly by servers that do not have them.
+                for (String protocol : List.of("CONFIGURATION", "PLAY")) {
+                    if (findEntry(channels, failure.id(), protocol) != null) continue;
+                    JsonObject entry = new JsonObject();
+                    entry.addProperty("id", failure.id());
+                    entry.addProperty("protocol", protocol);
+                    entry.addProperty("version", "");
+                    entry.addProperty("flow", "NONE");
+                    entry.addProperty("optional", true);
+                    channels.add(entry);
+                    changed = true;
+                }
+                continue;
+            }
             if (failure.version() == null && failure.flow() == null) continue;
             String protocol = protocolForFailure(failure, channels);
             JsonObject entry = findEntry(channels, failure.id(), protocol);
@@ -783,7 +970,7 @@ public final class FiberHandshakeBootstrap {
                         entry.addProperty("id", id);
                         entry.addProperty("protocol", protocol);
                         entry.addProperty("version", version);
-                        entry.addProperty("flow", "NONE");
+                        entry.addProperty("flow", knownFlow(id, protocol));
                         entry.addProperty("optional", true);
                         channels.add(entry);
                         changed = true;
@@ -822,7 +1009,10 @@ public final class FiberHandshakeBootstrap {
         reconnectAttempts++;
         loader = Loader.UNKNOWN;
         LOG.info("Reconnecting with learned channels (" + reconnectAttempts + "/" + MAX_AUTO_RECONNECTS + ")");
-        scheduleReconnect(0L);
+        // Wait for the old connection to finish disconnecting. An immediate
+        // reconnect races with the disconnect handler and Minecraft rejects the
+        // second ConnectScreen with "Attempt to connect while already connecting".
+        scheduleReconnect(5_000L);
     }
 
     private static void scheduleReconnect(long delayMillis) {
