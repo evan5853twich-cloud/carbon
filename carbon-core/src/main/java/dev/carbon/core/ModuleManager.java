@@ -208,7 +208,7 @@ public final class ModuleManager {
 
     /**
      * Fully removes a module from the registry, shutting it down and closing its
-     * classloader first. Used by Hotwire's store when uninstalling a jar at
+     * classloader first. Used by Fiber's store when uninstalling a jar at
      * runtime; unlike {@link #disable(String)} no disabled handle is retained.
      */
     public void remove(String id) {

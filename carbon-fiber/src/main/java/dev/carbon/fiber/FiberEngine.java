@@ -1,4 +1,4 @@
-package dev.carbon.hotwire;
+package dev.carbon.fiber;
 
 import dev.carbon.api.ModuleDependency;
 import dev.carbon.api.ModuleMetadata;
@@ -19,10 +19,10 @@ import java.util.Set;
 
 /**
  * Orchestrates live module swaps. Low-level classloader work belongs to
- * {@link ModuleManager}; Hotwire adds dependency cascades, safety checks,
+ * {@link ModuleManager}; Fiber adds dependency cascades, safety checks,
  * rollback, a pending-task queue and the Modrinth browser.
  */
-public final class HotwireEngine {
+public final class FiberEngine {
     public record ModuleRow(String id, String name, String version, String loader,
                             String state, boolean enabled, boolean hotSwappable,
                             boolean requiresWorldReload) {}
@@ -45,17 +45,17 @@ public final class HotwireEngine {
     private final Path modsDirectory;
     private final TaskQueue tasks = new TaskQueue();
     private final ModrinthClient modrinth = new ModrinthClient();
-    private final List<HotwireFrontend> frontends = new ArrayList<>();
-    private final HotwireStore store;
+    private final List<FiberFrontend> frontends = new ArrayList<>();
+    private final FiberStore store;
     private final ServerModProbe serverProbe = new ServerModProbe();
 
-    public HotwireEngine(ModuleManager manager, Path modsDirectory) {
+    public FiberEngine(ModuleManager manager, Path modsDirectory) {
         this.manager = manager;
         this.modsDirectory = modsDirectory;
-        this.store = new HotwireStore(this, manager, modrinth, modsDirectory, gameVersion());
+        this.store = new FiberStore(this, manager, modrinth, modsDirectory, gameVersion());
     }
 
-    public void addFrontend(HotwireFrontend frontend) {
+    public void addFrontend(FiberFrontend frontend) {
         frontends.add(frontend);
     }
 
@@ -225,23 +225,23 @@ public final class HotwireEngine {
     }
 
     /** Built-in Modrinth store (browse, install, update, uninstall). */
-    public HotwireStore store() {
+    public FiberStore store() {
         return store;
     }
 
-    public List<HotwireStore.StoreItem> storeSearch(String query) {
+    public List<FiberStore.StoreItem> storeSearch(String query) {
         return store.search(query);
     }
 
-    public HotwireStore.Receipt install(String projectId) {
+    public FiberStore.Receipt install(String projectId) {
         return finish(store.install(projectId));
     }
 
-    public HotwireStore.Receipt uninstall(String projectId) {
+    public FiberStore.Receipt uninstall(String projectId) {
         return finish(store.uninstall(projectId));
     }
 
-    public HotwireStore.Receipt update(String projectId) {
+    public FiberStore.Receipt update(String projectId) {
         return finish(store.update(projectId));
     }
 
@@ -251,16 +251,16 @@ public final class HotwireEngine {
     }
 
     /** Plans client/server mod reconciliation; removals only for authoritative lists. */
-    public HotwireStore.Plan reconcilePlan(ServerModProbe.ServerInfo info) {
+    public FiberStore.Plan reconcilePlan(ServerModProbe.ServerInfo info) {
         return store.plan(info);
     }
 
-    public HotwireStore.Receipt applyReconciliation(HotwireStore.Plan plan) {
+    public FiberStore.Receipt applyReconciliation(FiberStore.Plan plan) {
         return finish(store.apply(plan));
     }
 
-    private HotwireStore.Receipt finish(HotwireStore.Receipt receipt) {
-        for (HotwireFrontend frontend : frontends) {
+    private FiberStore.Receipt finish(FiberStore.Receipt receipt) {
+        for (FiberFrontend frontend : frontends) {
             frontend.notify(receipt.message());
             frontend.onStateChanged(this);
         }
@@ -283,7 +283,7 @@ public final class HotwireEngine {
     }
 
     private Result finish(Result result) {
-        for (HotwireFrontend frontend : frontends) {
+        for (FiberFrontend frontend : frontends) {
             frontend.notify(result.message());
             frontend.onStateChanged(this);
         }

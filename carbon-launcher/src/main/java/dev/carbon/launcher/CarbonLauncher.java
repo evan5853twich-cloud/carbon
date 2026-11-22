@@ -12,11 +12,11 @@ import dev.carbon.core.ModuleHandle;
 import dev.carbon.core.ModuleManager;
 import dev.carbon.core.transform.GameClassLoader;
 import dev.carbon.core.transform.TransformerChain;
-import dev.carbon.ingame.HotwireKeyHook;
-import dev.carbon.ingame.HotwireScreenHook;
-import dev.carbon.ingame.HotwireService;
-import dev.carbon.hotwire.HotwireEngine;
-import dev.carbon.hotwire.HotwireModule;
+import dev.carbon.ingame.FiberKeyHook;
+import dev.carbon.ingame.FiberScreenHook;
+import dev.carbon.ingame.FiberService;
+import dev.carbon.fiber.FiberEngine;
+import dev.carbon.fiber.FiberModule;
 import dev.carbon.version.VersionContribution;
 import dev.carbon.version.VersionProfile;
 import dev.carbon.version.VersionRegistry;
@@ -61,20 +61,20 @@ public final class CarbonLauncher {
         Path modsDir = options.modsDir;
         Files.createDirectories(modsDir);
 
-        HotwireEngine hotwire = new HotwireEngine(manager, modsDir);
-        manager.runtime().publish(HotwireEngine.class, hotwire);
-        HotwireService.set(hotwire);
-        manager.registerBuiltin(hotwireMetadata(), new HotwireModule());
+        FiberEngine fiber = new FiberEngine(manager, modsDir);
+        manager.runtime().publish(FiberEngine.class, fiber);
+        FiberService.set(fiber);
+        manager.registerBuiltin(fiberMetadata(), new FiberModule());
 
         if (options.syncServer != null) {
             String[] target = ProtocolBridge.parseAddress(options.syncServer);
             int port = Integer.parseInt(target[1]);
-            var info = hotwire.probeServer(target[0], port);
+            var info = fiber.probeServer(target[0], port);
             logger.info("Server probe: " + info.summary());
-            var plan = hotwire.reconcilePlan(info);
+            var plan = fiber.reconcilePlan(info);
             logger.info("Mod sync: " + plan.reason() + " (add " + plan.install().size()
                     + ", remove " + plan.remove().size() + ")");
-            logger.info(hotwire.applyReconciliation(plan).message());
+            logger.info(fiber.applyReconciliation(plan).message());
         }
 
         manager.loadDirectory(modsDir);
@@ -89,7 +89,7 @@ public final class CarbonLauncher {
         manager.postLifecycle(LifecyclePhase.READY);
 
         logger.info("Loaded modules: " + manager.handles().size());
-        hotwire.snapshot().forEach(row -> logger.info(String.format(
+        fiber.snapshot().forEach(row -> logger.info(String.format(
                 "  %-24s %-10s %-10s %s",
                 row.id(), row.loader(), row.state(), row.enabled() ? "ON" : "OFF")));
 
@@ -115,14 +115,14 @@ public final class CarbonLauncher {
         }
     }
 
-    private static ModuleMetadata hotwireMetadata() {
-        return ModuleMetadata.builder("carbon-hotwire")
-                .name("Hotwire")
+    private static ModuleMetadata fiberMetadata() {
+        return ModuleMetadata.builder("carbon-fiber")
+                .name("Fiber")
                 .version("0.1.0")
                 .description("Built-in live module manager")
                 .environment(CarbonEnvironment.UNIVERSAL)
                 .gameVersions("*")
-                .main("dev.carbon.hotwire.HotwireModule")
+                .main("dev.carbon.fiber.FiberModule")
                 .hotSwappable(false)
                 .build();
     }
@@ -149,7 +149,7 @@ public final class CarbonLauncher {
         // Locate the ingame jar by resource URL — a .class literal would force the
         // parent loader to resolve Screen before the game jar is on any classpath.
         URL ingameLocation = codeSourceFromResource(
-                "dev/carbon/ingame/HotwireListScreen.class");
+                "dev/carbon/ingame/FiberListScreen.class");
         if (ingameLocation != null) urls.add(ingameLocation);
         urls.add(options.gameJar.toUri().toURL());
         for (Path library : options.libraries) urls.add(library.toUri().toURL());
@@ -163,8 +163,8 @@ public final class CarbonLauncher {
         TransformerChain chain = new TransformerChain(logger);
         chain.addAll(contribution.transformers());
         if (side == CarbonEnvironment.CLIENT) {
-            chain.add(new HotwireScreenHook(logger));
-            chain.add(new HotwireKeyHook(logger));
+            chain.add(new FiberScreenHook(logger));
+            chain.add(new FiberKeyHook(logger));
         }
 
         return new GameClassLoader(urls.toArray(URL[]::new),

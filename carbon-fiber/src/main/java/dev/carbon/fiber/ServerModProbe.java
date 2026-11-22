@@ -1,4 +1,4 @@
-package dev.carbon.hotwire;
+package dev.carbon.fiber;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
@@ -23,8 +23,8 @@ import java.util.Map;
  *
  * <p>The vanilla status packet does not carry a mod list. Some modded servers
  * publish one in {@code modinfo}, {@code mods} or {@code forgeData.mods}; when
- * they do, Hotwire can reconcile against it. Otherwise the probe reports
- * {@code authoritative=false} and Hotwire only adds what it can identify from
+ * they do, Fiber can reconcile against it. Otherwise the probe reports
+ * {@code authoritative=false} and Fiber only adds what it can identify from
  * hints, never removing local mods based on a guess.
  */
 public final class ServerModProbe {

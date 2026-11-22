@@ -1,9 +1,9 @@
-package dev.carbon.hotwire;
+package dev.carbon.fiber;
 
 import dev.carbon.api.CarbonLogger;
 
 /** Headless frontend, also used by tests and dedicated servers. */
-public final class ConsoleFrontend implements HotwireFrontend {
+public final class ConsoleFrontend implements FiberFrontend {
     private final CarbonLogger logger;
 
     public ConsoleFrontend(CarbonLogger logger) {
@@ -21,7 +21,7 @@ public final class ConsoleFrontend implements HotwireFrontend {
     }
 
     @Override
-    public void onStateChanged(HotwireEngine engine) {
-        logger.info("Hotwire state changed: " + engine.snapshot().size() + " modules visible");
+    public void onStateChanged(FiberEngine engine) {
+        logger.info("Fiber state changed: " + engine.snapshot().size() + " modules visible");
     }
 }

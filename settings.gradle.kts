@@ -3,7 +3,7 @@ rootProject.name = "carbon"
 include(
     "carbon-api",
     "carbon-core",
-    "carbon-hotwire",
+    "carbon-fiber",
     "carbon-auth",
     "carbon-ingame",
     "carbon-compat-fabric",

@@ -90,7 +90,7 @@ public final class DependencyResolver {
         return List.copyOf(result);
     }
 
-    /** id -> modules that depend on it (directly), for Hotwire's disable cascade. */
+    /** id -> modules that depend on it (directly), for Fiber's disable cascade. */
     public static Map<String, List<String>> dependents(Collection<ModuleMetadata> modules) {
         Map<String, List<String>> result = new HashMap<>();
         for (ModuleMetadata metadata : modules) {

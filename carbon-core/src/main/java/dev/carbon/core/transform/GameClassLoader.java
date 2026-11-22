@@ -23,7 +23,7 @@ public final class GameClassLoader extends URLClassLoader {
      */
     @Override
     protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
-        if (name.startsWith("dev.carbon.ingame.HotwireListScreen")) {
+        if (name.startsWith("dev.carbon.ingame.FiberListScreen")) {
             synchronized (getClassLoadingLock(name)) {
                 Class<?> loaded = findLoadedClass(name);
                 if (loaded == null) loaded = findClass(name);

@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.carbon.api.CarbonLogger;
-import dev.carbon.hotwire.ServerModProbe;
+import dev.carbon.fiber.ServerModProbe;
 
 import java.net.InetSocketAddress;
 import java.net.Socket;

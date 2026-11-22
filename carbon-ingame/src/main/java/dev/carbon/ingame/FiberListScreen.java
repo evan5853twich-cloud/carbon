@@ -1,10 +1,10 @@
 package dev.carbon.ingame;
 
 import dev.carbon.api.CarbonLogger;
-import dev.carbon.hotwire.HotwireEngine;
-import dev.carbon.hotwire.HotwireStore;
-import dev.carbon.hotwire.ModrinthModels;
-import dev.carbon.hotwire.ServerModProbe;
+import dev.carbon.fiber.FiberEngine;
+import dev.carbon.fiber.FiberStore;
+import dev.carbon.fiber.ModrinthModels;
+import dev.carbon.fiber.ServerModProbe;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -15,15 +15,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The full in-game Hotwire manager: live modules, a Modrinth store, and a
+ * The full in-game Fiber manager: live modules, a Modrinth store, and a
  * server mod-list probe/reconciler. Compiled against the mapped game jar and
  * loaded by Carbon's game classloader through the reflection bootstrap.
  */
-public final class HotwireListScreen extends Screen {
-    private static final CarbonLogger LOG = CarbonLogger.of("Hotwire/UI");
+public final class FiberListScreen extends Screen {
+    private static final CarbonLogger LOG = CarbonLogger.of("Fiber/UI");
     private static final int ROWS = 9;
 
-    private static HotwireEngine engine;
+    private static FiberEngine engine;
     private int tab;
     private int page;
     private String query = "";
@@ -32,19 +32,19 @@ public final class HotwireListScreen extends Screen {
     private String status = "Ready";
     private final List<String> detail = new ArrayList<>();
     private ServerModProbe.ServerInfo serverInfo;
-    private HotwireStore.Plan plan;
+    private FiberStore.Plan plan;
     private boolean busy;
-    private List<HotwireStore.StoreItem> storeResults = List.of();
+    private List<FiberStore.StoreItem> storeResults = List.of();
 
-    public HotwireListScreen() {
+    public FiberListScreen() {
         this(0, 0, "", "localhost", "25565", "Ready", List.of(), null, null, false, List.of());
     }
 
-    private HotwireListScreen(int tab, int page, String query, String host, String port,
+    private FiberListScreen(int tab, int page, String query, String host, String port,
                               String status, List<String> detail, ServerModProbe.ServerInfo serverInfo,
-                              HotwireStore.Plan plan, boolean busy,
-                              List<HotwireStore.StoreItem> storeResults) {
-        super(Component.literal("Hotwire"));
+                              FiberStore.Plan plan, boolean busy,
+                              List<FiberStore.StoreItem> storeResults) {
+        super(Component.literal("Fiber"));
         this.tab = tab;
         this.page = page;
         this.query = query;
@@ -56,12 +56,12 @@ public final class HotwireListScreen extends Screen {
         this.plan = plan;
         this.busy = busy;
         this.storeResults = storeResults == null ? List.of() : List.copyOf(storeResults);
-        engine = HotwireService.get();
+        engine = FiberService.get();
     }
 
     /** Called reflectively by the bootstrap to bind the live engine. */
     public void initFromService() {
-        engine = HotwireService.get();
+        engine = FiberService.get();
     }
 
     @Override
@@ -95,10 +95,10 @@ public final class HotwireListScreen extends Screen {
     }
 
     private void buildModules(int left, int top) {
-        List<HotwireEngine.ModuleRow> rows = engine == null ? List.of() : engine.snapshot();
+        List<FiberEngine.ModuleRow> rows = engine == null ? List.of() : engine.snapshot();
         int start = page * ROWS;
         for (int i = 0; i < ROWS && start + i < rows.size(); i++) {
-            HotwireEngine.ModuleRow row = rows.get(start + i);
+            FiberEngine.ModuleRow row = rows.get(start + i);
             Button button = Button.builder(
                             Component.literal((row.enabled() ? "[ON]  " : "[OFF] ") + row.id()
                                     + "  (" + row.loader() + ")"),
@@ -122,10 +122,10 @@ public final class HotwireListScreen extends Screen {
 
         // Results are cached in screen state. Querying Modrinth in init() used
         // to block the render thread every time a tab was switched.
-        List<HotwireStore.StoreItem> results = storeResults;
+        List<FiberStore.StoreItem> results = storeResults;
         int start = page * ROWS;
         for (int i = 0; i < ROWS && start + i < results.size(); i++) {
-            HotwireStore.StoreItem item = results.get(start + i);
+            FiberStore.StoreItem item = results.get(start + i);
             if (item.installed()) {
                 this.addRenderableWidget(Button.builder(Component.literal("UP " + item.title()),
                                 pressed -> async(() -> engine.update(item.projectId()).message(), detail))
@@ -177,16 +177,16 @@ public final class HotwireListScreen extends Screen {
         reopen(tab, page, query, host, port, "Searching Modrinth...", detail,
                 serverInfo, plan, true, storeResults);
         Thread thread = new Thread(() -> {
-            List<HotwireStore.StoreItem> found = List.of();
+            List<FiberStore.StoreItem> found = List.of();
             String message;
             try {
                 found = engine == null ? List.of() : engine.storeSearch(term.isBlank() ? "mod" : term);
                 message = found.size() + " result(s) for '" + term + "'";
             } catch (Exception e) {
-                LOG.warn("Hotwire store search failed: " + e.getMessage());
+                LOG.warn("Fiber store search failed: " + e.getMessage());
                 message = "Search failed: " + e.getMessage();
             }
-            List<HotwireStore.StoreItem> finalResults = found;
+            List<FiberStore.StoreItem> finalResults = found;
             String finalMessage = message;
             client.execute(() -> {
                 List<String> updated = new ArrayList<>(detail);
@@ -195,7 +195,7 @@ public final class HotwireListScreen extends Screen {
                 reopen(tab, page, query, host, port, finalMessage, updated,
                         serverInfo, plan, false, finalResults);
             });
-        }, "hotwire-ui-search");
+        }, "fiber-ui-search");
         thread.setDaemon(true);
         thread.start();
     }
@@ -215,7 +215,7 @@ public final class HotwireListScreen extends Screen {
 
     private void toggle(String id) {
         async(() -> {
-            HotwireEngine.Result result = engine.toggle(id);
+            FiberEngine.Result result = engine.toggle(id);
             return result.message();
         }, detail);
     }
@@ -230,7 +230,7 @@ public final class HotwireListScreen extends Screen {
             try {
                 message = operation.get();
             } catch (Exception e) {
-                LOG.warn("Hotwire action failed: " + e.getMessage());
+                LOG.warn("Fiber action failed: " + e.getMessage());
                 message = "Failed: " + e.getMessage();
             }
             String finalMessage = message;
@@ -241,7 +241,7 @@ public final class HotwireListScreen extends Screen {
                 reopen(tab, page, query, host, port, finalMessage, updated,
                         serverInfo, plan, false, storeResults);
             });
-        }, "hotwire-ui-action");
+        }, "fiber-ui-action");
         thread.setDaemon(true);
         thread.start();
     }
@@ -259,24 +259,24 @@ public final class HotwireListScreen extends Screen {
     }
 
     private void reopen(int newTab, int newPage, String newQuery, String newStatus,
-                        List<String> lines, ServerModProbe.ServerInfo info, HotwireStore.Plan newPlan,
-                        List<HotwireStore.StoreItem> results) {
+                        List<String> lines, ServerModProbe.ServerInfo info, FiberStore.Plan newPlan,
+                        List<FiberStore.StoreItem> results) {
         reopen(newTab, newPage, newQuery, host, port, newStatus, lines, info, newPlan, false, results);
     }
 
     private void reopen(int newTab, int newPage, String newQuery, String newHost, String newPort,
                         String newStatus, List<String> lines, ServerModProbe.ServerInfo info,
-                        HotwireStore.Plan newPlan, boolean isBusy,
-                        List<HotwireStore.StoreItem> results) {
+                        FiberStore.Plan newPlan, boolean isBusy,
+                        List<FiberStore.StoreItem> results) {
         if (this.minecraft == null) return;
-        this.minecraft.setScreen(new HotwireListScreen(newTab, newPage, newQuery, newHost, newPort,
+        this.minecraft.setScreen(new FiberListScreen(newTab, newPage, newQuery, newHost, newPort,
                 newStatus, lines, info, newPlan, isBusy, results));
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         this.renderBackground(graphics, mouseX, mouseY, delta);
-        graphics.drawCenteredString(this.font, "Hotwire — modules, store and server sync",
+        graphics.drawCenteredString(this.font, "Fiber — modules, store and server sync",
                 this.width / 2, 6, 0xFFFFFF);
         int y = this.height - 140;
         graphics.drawString(this.font, status, this.width / 2 - 150, y, 0xFFFF00);

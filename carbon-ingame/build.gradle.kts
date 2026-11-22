@@ -7,7 +7,7 @@ dependencies {
     compileOnly(files("/tmp/opencode/carbon-game/libs/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar"))
     implementation(project(":carbon-api"))
     implementation(project(":carbon-core"))
-    implementation(project(":carbon-hotwire"))
+    implementation(project(":carbon-fiber"))
     implementation("org.ow2.asm:asm:9.7.1")
     implementation("org.ow2.asm:asm-tree:9.7.1")
 }

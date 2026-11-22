@@ -6,7 +6,7 @@
 2. If a `--game-jar` is given, a `GameClassLoader` is created **before** the module manager. It owns the mapped Minecraft jar and the `TransformerChain`.
 3. `ModuleManager` is constructed with that game loader as its parent, so every module classloader can see Minecraft classes.
 4. `FabricModAdapter` and `NeoForgeModAdapter` are registered alongside the built-in Carbon adapter.
-5. `HotwireEngine` is constructed and published as a runtime service; the built-in `carbon-hotwire` module retrieves it.
+5. `FiberEngine` is constructed and published as a runtime service; the built-in `carbon-fiber` module retrieves it.
 6. Every jar in the mods directory is described through the adapters, duplicate ids are rejected, and the dependency graph is validated/topologically sorted.
 7. Modules are enabled in dependency order, then `INIT`, `POST_INIT`, side-specific init and `READY` are posted.
 8. If not in dry-run mode, Minecraft's `main` is invoked reflectively through the `GameClassLoader`.
@@ -28,7 +28,7 @@ ModuleClassLoader (one per module) -- child-first for module classes,
 Why one loader per module:
 - Isolation stops two mods shipping conflicting copies of a library from clobbering each other.
 - `URLClassLoader.close()` releases jar file handles.
-- Dropping the last strong reference lets the JVM unload that module's classes — the basis of Hotwire.
+- Dropping the last strong reference lets the JVM unload that module's classes — the basis of Fiber.
 
 ## Injection point
 
@@ -40,7 +40,7 @@ This is intentionally small: real hooks (screen injection, registry writes, tick
 
 `PRE_INIT -> INIT -> POST_INIT -> CLIENT_INIT | SERVER_INIT -> READY -> SHUTDOWN`
 
-`ModuleManager.enable` replays every phase up to the current one, so a module added at runtime by Hotwire sees the same history as one loaded at boot. `CarbonModule.onLifecycle` dispatches to per-phase methods and posts a `LifecycleEvent`.
+`ModuleManager.enable` replays every phase up to the current one, so a module added at runtime by Fiber sees the same history as one loaded at boot. `CarbonModule.onLifecycle` dispatches to per-phase methods and posts a `LifecycleEvent`.
 
 ## Events
 
@@ -52,7 +52,7 @@ This is intentionally small: real hooks (screen injection, registry writes, tick
 - validates mandatory dependencies and version ranges,
 - detects cycles with a three-colour DFS,
 - returns a topological order,
-- exposes a reverse index used by Hotwire's disable cascade.
+- exposes a reverse index used by Fiber's disable cascade.
 
 `minecraft`, `carbon`, `fabricloader`, `neoforge`, `forge` and `java` are treated as built-in capabilities.
 

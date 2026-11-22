@@ -20,7 +20,7 @@ public final class V1_21_1 implements VersionContribution {
                 List.of(
                         "Primary target",
                         "Mojang official mappings available",
-                        "Hotwire native module fully wired for this profile"
+                        "Fiber native module fully wired for this profile"
                 )
         );
     }

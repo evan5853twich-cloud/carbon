@@ -15,7 +15,7 @@ Native Carbon modules carry this file at the root of their jar.
   "hotSwappable": true,
   "requiresWorldReload": false,
   "depends": [
-    { "id": "carbon-hotwire", "version": ">=0.1.0", "optional": true, "ordering": "BEFORE" }
+    { "id": "carbon-fiber", "version": ">=0.1.0", "optional": true, "ordering": "BEFORE" }
   ],
   "mixins": ["my-module.mixins.json"],
   "entrypoints": {
@@ -40,8 +40,8 @@ Native Carbon modules carry this file at the root of their jar.
 | `entrypoints` | object | `{}` | Phase name -> class name; `main` is the fallback |
 | `depends` | array | `[]` | Strings or objects with `id`, `version`, `optional`, `ordering` |
 | `mixins` | array | `[]` | Config names, reserved for the hook layer |
-| `hotSwappable` | boolean | `true` | If false, Hotwire queues a restart |
-| `requiresWorldReload` | boolean | `false` | If true, Hotwire asks before switching |
+| `hotSwappable` | boolean | `true` | If false, Fiber queues a restart |
+| `requiresWorldReload` | boolean | `false` | If true, Fiber asks before switching |
 
 ## Version ranges
 

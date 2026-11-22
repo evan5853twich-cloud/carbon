@@ -1,7 +1,7 @@
 package dev.carbon.ingame;
 
 import dev.carbon.api.CarbonLogger;
-import dev.carbon.hotwire.HotwireEngine;
+import dev.carbon.fiber.FiberEngine;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -10,20 +10,20 @@ import java.lang.reflect.Method;
 /**
  * Reflection-only bridge called from injected bytecode in Minecraft's title
  * screen. Lives on Carbon's classloader (parent of the game loader) so it can
- * see both {@link HotwireEngine} and, reflectively, Minecraft classes.
+ * see both {@link FiberEngine} and, reflectively, Minecraft classes.
  */
-public final class HotwireScreenBootstrap {
-    private static final CarbonLogger LOG = CarbonLogger.of("Hotwire/UI");
+public final class FiberScreenBootstrap {
+    private static final CarbonLogger LOG = CarbonLogger.of("Fiber/UI");
 
-    private HotwireScreenBootstrap() {}
+    private FiberScreenBootstrap() {}
 
     /**
      * Called by the transformer every time the title screen rebuilds its
-     * widgets, so the Hotwire button is always restored after a resize.
+     * widgets, so the Fiber button is always restored after a resize.
      * Takes no arguments because the verifier has chopped locals at the
      * end of TitleScreen.init(); the active screen is resolved via Minecraft.
      */
-    public static void addHotwireButton() {
+    public static void addFiberButton() {
         try {
             ClassLoader game = gameLoader();
             Class<?> minecraftClass = Class.forName("net.minecraft.client.Minecraft", true, game);
@@ -43,7 +43,7 @@ public final class HotwireScreenBootstrap {
                     "net.minecraft.client.gui.screens.Screen", true, game);
 
             Object text = componentClass.getMethod("literal", String.class)
-                    .invoke(null, "Hotwire");
+                    .invoke(null, "Fiber");
 
             // Button.builder(Component, onPress) — onPress is a functional interface.
             Class<?> onPress = Class.forName(
@@ -65,16 +65,16 @@ public final class HotwireScreenBootstrap {
             Method addWidget = screenClass.getDeclaredMethod("addRenderableWidget", listener);
             addWidget.setAccessible(true);
             addWidget.invoke(titleScreen, button);
-            LOG.info("Hotwire button added to the title screen");
+            LOG.info("Fiber button added to the title screen");
         } catch (Throwable failure) {
-            LOG.warn("Could not add Hotwire title-screen button: " + failure);
+            LOG.warn("Could not add Fiber title-screen button: " + failure);
         }
     }
 
     /** The launcher installs the game loader as the context loader before handoff. */
     private static ClassLoader gameLoader() {
         ClassLoader loader = Thread.currentThread().getContextClassLoader();
-        return loader != null ? loader : HotwireScreenBootstrap.class.getClassLoader();
+        return loader != null ? loader : FiberScreenBootstrap.class.getClassLoader();
     }
 
     /** Invoked from Screen.keyPressed; returns true when the H key was consumed. */
@@ -94,7 +94,7 @@ public final class HotwireScreenBootstrap {
             openScreen(screen);
             return true;
         } catch (Throwable failure) {
-            LOG.warn("Could not handle Hotwire key: " + failure);
+            LOG.warn("Could not handle Fiber key: " + failure);
             return false;
         }
     }
@@ -107,21 +107,21 @@ public final class HotwireScreenBootstrap {
             instanceField.setAccessible(true);
             Object minecraft = instanceField.get(null);
 
-            Class<?> screenClass = Class.forName("dev.carbon.ingame.HotwireListScreen", true, game);
+            Class<?> screenClass = Class.forName("dev.carbon.ingame.FiberListScreen", true, game);
             Constructor<?> constructor = screenClass.getDeclaredConstructor();
             constructor.setAccessible(true);
             Object screen = constructor.newInstance();
-            invokeHotwireInit(screen, game);
+            invokeFiberInit(screen, game);
 
             Method setScreen = minecraftClass.getMethod("setScreen",
                     Class.forName("net.minecraft.client.gui.screens.Screen", true, game));
             setScreen.invoke(minecraft, screen);
         } catch (Throwable failure) {
-            LOG.warn("Could not open Hotwire screen: " + failure);
+            LOG.warn("Could not open Fiber screen: " + failure);
         }
     }
 
-    private static void invokeHotwireInit(Object screen, ClassLoader game) throws Exception {
+    private static void invokeFiberInit(Object screen, ClassLoader game) throws Exception {
         Method init = screen.getClass().getMethod("initFromService");
         init.setAccessible(true);
         init.invoke(screen);

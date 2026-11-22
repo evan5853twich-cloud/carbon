@@ -1,13 +1,13 @@
 # Carbon
 
-Carbon is a **from-scratch Minecraft Java Edition mod loader** written in Java 21. It is not a fork of Fabric, NeoForge or Forge. It has its own module format, its own classloader architecture, its own lifecycle, and a built-in live module manager called **Hotwire**.
+Carbon is a **from-scratch Minecraft Java Edition mod loader** written in Java 21. It is not a fork of Fabric, NeoForge or Forge. It has its own module format, its own classloader architecture, its own lifecycle, and a built-in live module manager called **Fiber**.
 
-> **Status: foundation, not a playable game yet.** The loader core, module system, dependency resolver, Fabric/NeoForge metadata adapters, Hotwire engine and version registry all build and are unit-tested. Bytecode hooks into Minecraft itself are still a stub, so Carbon cannot yet launch a real Minecraft client. See [ROADMAP.md](docs/ROADMAP.md) and [COMPATIBILITY.md](docs/COMPATIBILITY.md).
+> **Status: foundation, not a playable game yet.** The loader core, module system, dependency resolver, Fabric/NeoForge metadata adapters, Fiber engine and version registry all build and are unit-tested. Bytecode hooks into Minecraft itself are still a stub, so Carbon cannot yet launch a real Minecraft client. See [ROADMAP.md](docs/ROADMAP.md) and [COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Goals
 
 - One loader that accepts **Carbon-native modules**, **Fabric mods** and **NeoForge mods** through a single unified pipeline.
-- **Hotwire** built in: switch modules on/off, reload, add, update and remove without restarting the game.
+- **Fiber** built in: switch modules on/off, reload, add, update and remove without restarting the game.
 - Multi-version support: **1.21.1 primary**, plus **1.20.1** and **1.21.11**.
 - No reliance on Forge/Fabric/NeoForge loader code — only metadata compatibility and API shims we write ourselves.
 
@@ -43,7 +43,7 @@ Boot flags:
 ```
 carbon-api/              Pure Java API: metadata, lifecycle, events, runtime
 carbon-core/             Module manager, isolated classloaders, dependency resolver, transformer chain
-carbon-hotwire/          Native live-mod-manager module + Modrinth client
+carbon-fiber/          Native live-mod-manager module + Modrinth client
 carbon-compat-fabric/    fabric.mod.json -> Carbon descriptor, ModInitializer bridge
 carbon-compat-neoforge/  neoforge.mods.toml -> Carbon descriptor, @Mod scanner
 carbon-example-module/   Minimal native module used for demos
@@ -52,7 +52,7 @@ versions/common/         Version profile + service provider interface
 versions/v1_20_1/        1.20.1 profile (Java 17)
 versions/v1_21_1/        1.21.1 profile (Java 21, default)
 versions/v1_21_11/       1.21.11 profile (Java 21)
-docs/                    Architecture, module format, Hotwire, compatibility, roadmap
+docs/                    Architecture, module format, Fiber, compatibility, roadmap
 tools/                   Minecraft asset helpers
 ```
 
@@ -61,7 +61,7 @@ tools/                   Minecraft asset helpers
 | Capability | State |
 | --- | --- |
 | Carbon-native modules load, resolve, enable, disable, reload | Working + tested |
-| Hotwire toggle/cascade/queue/Modrinth client | Engine working + tested; in-game screen not written |
+| Fiber toggle/cascade/queue/Modrinth client | Engine working + tested; in-game screen not written |
 | Fabric `fabric.mod.json` parsing + `ModInitializer` entrypoint | Working scaffold |
 | NeoForge `neoforge.mods.toml` parsing + `@Mod` class discovery | Working scaffold |
 | Fabric API event emulation | Not implemented |
@@ -75,6 +75,6 @@ Full native parity with Fabric API and NeoForge means reimplementing two large, 
 
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) — boot flow, classloader topology, injection points
 - [MODULE_FORMAT.md](docs/MODULE_FORMAT.md) — `carbon-module.json` reference
-- [HOTWIRE.md](docs/HOTWIRE.md) — how live switching works and its limits
+- [FIBER.md](docs/FIBER.md) — how live switching works and its limits
 - [COMPATIBILITY.md](docs/COMPATIBILITY.md) — exactly what "Fabric/NeoForge support" means today
 - [ROADMAP.md](docs/ROADMAP.md) — milestones from here to a playable game

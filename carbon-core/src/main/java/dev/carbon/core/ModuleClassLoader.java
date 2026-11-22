@@ -6,7 +6,7 @@ import java.net.URLClassLoader;
 import java.util.List;
 
 /**
- * One classloader per module. This is what makes Hotwire possible: closing the
+ * One classloader per module. This is what makes Fiber possible: closing the
  * loader drops the jar handles, and dropping all references lets the JVM unload
  * the module's classes.
  */

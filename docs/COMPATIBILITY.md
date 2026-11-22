@@ -13,7 +13,7 @@ Both ecosystems are first-class inputs to `ModuleManager`, not bolted-on loaders
 | Normalized model | `ModuleMetadata` | `ModuleMetadata` | `ModuleMetadata` |
 | Entrypoint discovery | `entrypoints.main` | `entrypoints.main` / `client` / `server` | ASM scan for `@Mod("id")` |
 | Runtime wrapper | `CarbonModule` | `FabricModuleWrapper` | `NeoForgeModuleWrapper` |
-| Dependency graph, lifecycle, Hotwire | shared | shared | shared |
+| Dependency graph, lifecycle, Fiber | shared | shared | shared |
 
 That part is real, compiled and unit-tested at the core level.
 
@@ -41,7 +41,7 @@ So: a plain Fabric entrypoint class will be constructed, and a plain `@Mod` clas
 4. Map NeoForge FML calls onto that layer (event bus + `RegisterEvent` first).
 5. Expand until the compatibility matrix is green for the mods you care about.
 
-The modular design means this work is additive: the loader, Hotwire and version profiles do not change when an API shim lands.
+The modular design means this work is additive: the loader, Fiber and version profiles do not change when an API shim lands.
 
 ## Practical alternative while Carbon matures
 

@@ -15,25 +15,25 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.Set;
 
 /**
- * Adds a "Hotwire" button to Minecraft's title screen by patching
+ * Adds a "Fiber" button to Minecraft's title screen by patching
  * {@code TitleScreen.init} just before it returns.
  *
  * <p>The injected call targets a bootstrap class on Carbon's own classloader
  * (the parent of the game loader), so no Carbon class ever links directly
  * against Minecraft's obfuscated or mapped types at compile time.
  */
-public final class HotwireScreenHook implements ClassTransformer {
+public final class FiberScreenHook implements ClassTransformer {
     private static final String TARGET = "net/minecraft/client/gui/screens/TitleScreen";
-    private static final String HOOK_OWNER = "dev/carbon/ingame/HotwireScreenBootstrap";
+    private static final String HOOK_OWNER = "dev/carbon/ingame/FiberScreenBootstrap";
     private final CarbonLogger logger;
 
-    public HotwireScreenHook(CarbonLogger logger) {
+    public FiberScreenHook(CarbonLogger logger) {
         this.logger = logger;
     }
 
     @Override
     public String id() {
-        return "hotwire-title-screen";
+        return "fiber-title-screen";
     }
 
     @Override
@@ -51,7 +51,7 @@ public final class HotwireScreenHook implements ClassTransformer {
                 .filter(m -> m.name.equals("init") && m.desc.equals("()V"))
                 .findFirst().orElse(null);
         if (init == null) {
-            logger.warn("TitleScreen.init() not found — Hotwire button not injected");
+            logger.warn("TitleScreen.init() not found — Fiber button not injected");
             return bytecode;
         }
 
@@ -60,7 +60,7 @@ public final class HotwireScreenHook implements ClassTransformer {
         // so loading `this` here would be invalid. The bootstrap resolves the
         // active screen through Minecraft.getInstance().screen instead.
         injection.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK_OWNER,
-                "addHotwireButton", "()V", false));
+                "addFiberButton", "()V", false));
 
         // Insert before every RETURN (init normally has one, but be safe).
         for (AbstractInsnNode insn : init.instructions.toArray()) {
@@ -74,7 +74,7 @@ public final class HotwireScreenHook implements ClassTransformer {
         // resolve game classes through its own loader, which cannot see them.
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);
-        logger.info("Injected Hotwire button into " + TARGET + ".init()");
+        logger.info("Injected Fiber button into " + TARGET + ".init()");
         return writer.toByteArray();
     }
 }

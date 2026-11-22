@@ -20,7 +20,7 @@ public final class V1_21_11 implements VersionContribution {
                 List.of(
                         "Forward compatibility target",
                         "Hooks may require updates as Mojang changes internals",
-                        "Same Hotwire module, version-specific transformers only"
+                        "Same Fiber module, version-specific transformers only"
                 )
         );
     }

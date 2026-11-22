@@ -19,23 +19,23 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.Set;
 
 /**
- * Opens the Hotwire manager when the player presses H on any screen.
+ * Opens the Fiber manager when the player presses H on any screen.
  *
  * <p>Patches the start of {@code Screen.keyPressed(III)Z}. The bootstrap
  * decides whether to swallow the key (e.g. never while typing in a text field).
  */
-public final class HotwireKeyHook implements ClassTransformer {
+public final class FiberKeyHook implements ClassTransformer {
     private static final String TARGET = "net/minecraft/client/gui/screens/Screen";
-    private static final String HOOK_OWNER = "dev/carbon/ingame/HotwireScreenBootstrap";
+    private static final String HOOK_OWNER = "dev/carbon/ingame/FiberScreenBootstrap";
     private final CarbonLogger logger;
 
-    public HotwireKeyHook(CarbonLogger logger) {
+    public FiberKeyHook(CarbonLogger logger) {
         this.logger = logger;
     }
 
     @Override
     public String id() {
-        return "hotwire-keybinding";
+        return "fiber-keybinding";
     }
 
     @Override
@@ -53,7 +53,7 @@ public final class HotwireKeyHook implements ClassTransformer {
                 .filter(m -> m.name.equals("keyPressed") && m.desc.equals("(III)Z"))
                 .findFirst().orElse(null);
         if (keyPressed == null) {
-            logger.warn("Screen.keyPressed() not found — Hotwire H key not installed");
+            logger.warn("Screen.keyPressed() not found — Fiber H key not installed");
             return bytecode;
         }
 
@@ -77,7 +77,7 @@ public final class HotwireKeyHook implements ClassTransformer {
         // would make ASM resolve game classes through its own loader.
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);
-        logger.info("Injected Hotwire H key into " + TARGET + ".keyPressed()");
+        logger.info("Injected Fiber H key into " + TARGET + ".keyPressed()");
         return writer.toByteArray();
     }
 }

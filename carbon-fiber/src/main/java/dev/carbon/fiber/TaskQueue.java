@@ -1,4 +1,4 @@
-package dev.carbon.hotwire;
+package dev.carbon.fiber;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

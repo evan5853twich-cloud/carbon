@@ -1,12 +1,12 @@
 {
-  "id": "carbon-hotwire",
-  "name": "Hotwire",
+  "id": "carbon-fiber",
+  "name": "Fiber",
   "version": "0.1.0",
   "description": "Native Carbon live mod manager: toggle, add, update and remove modules without restarting.",
   "authors": ["Carbon"],
   "environment": "universal",
   "gameVersions": ["1.20.1", "1.21.1", "1.21.11"],
-  "main": "dev.carbon.hotwire.HotwireModule",
+  "main": "dev.carbon.fiber.FiberModule",
   "hotSwappable": false,
   "requiresWorldReload": false
 }

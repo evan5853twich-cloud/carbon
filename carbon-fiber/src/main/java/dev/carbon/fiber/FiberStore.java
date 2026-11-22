@@ -1,4 +1,4 @@
-package dev.carbon.hotwire;
+package dev.carbon.fiber;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -19,10 +19,10 @@ import java.util.Optional;
 
 /**
  * The built-in Modrinth store: browse, install, update and uninstall mods while
- * the game is running. Every install goes through {@link HotwireEngine#addJar},
+ * the game is running. Every install goes through {@link FiberEngine#addJar},
  * so the same version/dependency/safety gates apply as for a local jar.
  */
-public final class HotwireStore {
+public final class FiberStore {
     public record Installed(String projectId, String moduleId, String name, String versionId,
                             String versionName, String fileName, String loader) {}
 
@@ -35,10 +35,10 @@ public final class HotwireStore {
         public boolean isEmpty() { return install.isEmpty() && remove.isEmpty(); }
     }
 
-    private static final String INDEX_FILE = "hotwire-installed.json";
+    private static final String INDEX_FILE = "fiber-installed.json";
     private static final List<String> LOADER_PREFERENCE = List.of("neoforge", "fabric", "forge", "modloader");
 
-    private final HotwireEngine engine;
+    private final FiberEngine engine;
     private final ModuleManager manager;
     private final ModrinthClient modrinth;
     private final Path modsDirectory;
@@ -47,7 +47,7 @@ public final class HotwireStore {
     private final Gson gson = new Gson();
     private final LinkedHashMap<String, Installed> installed = new LinkedHashMap<>();
 
-    public HotwireStore(HotwireEngine engine, ModuleManager manager, ModrinthClient modrinth,
+    public FiberStore(FiberEngine engine, ModuleManager manager, ModrinthClient modrinth,
                         Path modsDirectory, String gameVersion) {
         this.engine = engine;
         this.manager = manager;
@@ -86,7 +86,7 @@ public final class HotwireStore {
 
             ModrinthModels.File file = chosen.files().get(0);
             Path jar = modrinth.download(file, modsDirectory);
-            HotwireEngine.Result added = engine.addJar(jar);
+            FiberEngine.Result added = engine.addJar(jar);
             if (!added.ok()) {
                 try { Files.deleteIfExists(jar); } catch (IOException ignored) {}
                 return new Receipt("Install failed: " + added.message(), false);

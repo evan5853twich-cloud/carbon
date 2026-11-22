@@ -45,7 +45,7 @@ the session. To use an online-mode server through the bridge:
 
 `--sync-server` (or the **Server sync** tab in game) uses a status ping. The
 vanilla status packet does not contain a mod list. Some modded servers publish
-one in `modinfo`, `mods` or `forgeData.mods`; only then will Hotwire remove
+one in `modinfo`, `mods` or `forgeData.mods`; only then will Fiber remove
 local mods that are not required. Otherwise it reports the list as unverified
 and only proposes installs it can resolve on Modrinth. A mod id is not always a
 Modrinth project id, so unresolved mods are reported rather than guessed.

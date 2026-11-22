@@ -3,7 +3,7 @@ package dev.carbon.api.event;
 import java.util.function.Consumer;
 
 /**
- * Synchronous event bus. Listeners are owned so Hotwire can detach every
+ * Synchronous event bus. Listeners are owned so Fiber can detach every
  * listener belonging to a module the instant that module is switched off.
  */
 public interface EventBus {

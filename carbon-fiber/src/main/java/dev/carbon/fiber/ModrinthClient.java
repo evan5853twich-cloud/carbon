@@ -1,4 +1,4 @@
-package dev.carbon.hotwire;
+package dev.carbon.fiber;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -22,7 +22,7 @@ import java.util.List;
 /** Minimal Modrinth v2 client: search, resolve versions, download jars. */
 public final class ModrinthClient {
     private static final String BASE = "https://api.modrinth.com/v2";
-    private static final String USER_AGENT = "Carbon-Hotwire/0.1 (+https://github.com/carbon-loader)";
+    private static final String USER_AGENT = "Carbon-Fiber/0.1 (+https://github.com/carbon-loader)";
 
     private final Gson gson = new Gson();
     private final HttpClient http = HttpClient.newBuilder()

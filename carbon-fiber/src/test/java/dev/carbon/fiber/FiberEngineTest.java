@@ -1,4 +1,4 @@
-package dev.carbon.hotwire;
+package dev.carbon.fiber;
 
 import dev.carbon.api.CarbonEnvironment;
 import dev.carbon.api.CarbonLogger;
@@ -16,8 +16,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class HotwireEngineTest {
-    private static final CarbonLogger LOG = CarbonLogger.of("HotwireTest");
+class FiberEngineTest {
+    private static final CarbonLogger LOG = CarbonLogger.of("FiberTest");
 
     @TempDir
     Path tempDir;
@@ -39,8 +39,8 @@ class HotwireEngineTest {
         return builder.build();
     }
 
-    private HotwireEngine engineWith(ModuleManager manager) {
-        return new HotwireEngine(manager, tempDir);
+    private FiberEngine engineWith(ModuleManager manager) {
+        return new FiberEngine(manager, tempDir);
     }
 
     @Test
@@ -53,9 +53,9 @@ class HotwireEngineTest {
                 manager.handles().stream().map(h -> h.metadata()).toList())) {
             manager.enable(ordered.id());
         }
-        HotwireEngine engine = engineWith(manager);
+        FiberEngine engine = engineWith(manager);
 
-        HotwireEngine.Result result = engine.disable("ping");
+        FiberEngine.Result result = engine.disable("ping");
         assertTrue(result.ok(), result.message());
         assertEquals(2, result.affected().size());
         assertFalse(manager.isEnabled("ping"));
@@ -72,9 +72,9 @@ class HotwireEngineTest {
 
         manager.enable("ping");
         manager.enable("stubborn");
-        HotwireEngine engine = engineWith(manager);
+        FiberEngine engine = engineWith(manager);
 
-        HotwireEngine.Result result = engine.disable("ping");
+        FiberEngine.Result result = engine.disable("ping");
         assertFalse(result.ok());
         assertTrue(result.restartRequired());
         assertTrue(manager.isEnabled("ping"));
@@ -88,7 +88,7 @@ class HotwireEngineTest {
     void toggleEnablesAndDisables() {
         ModuleManager manager = new ModuleManager(CarbonEnvironment.CLIENT, "1.21.1", LOG);
         manager.registerBuiltin(metadata("solo", true), new Probe());
-        HotwireEngine engine = engineWith(manager);
+        FiberEngine engine = engineWith(manager);
 
         assertTrue(engine.toggle("solo").ok());
         assertTrue(manager.isEnabled("solo"));
