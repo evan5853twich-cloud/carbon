@@ -12,6 +12,7 @@ import dev.carbon.core.ModuleHandle;
 import dev.carbon.core.ModuleManager;
 import dev.carbon.core.transform.GameClassLoader;
 import dev.carbon.core.transform.TransformerChain;
+import dev.carbon.ingame.FiberHandshakeHook;
 import dev.carbon.ingame.FiberKeyHook;
 import dev.carbon.ingame.FiberScreenHook;
 import dev.carbon.ingame.FiberService;
@@ -97,16 +98,37 @@ public final class CarbonLauncher {
             if (options.gameJar == null) logger.info("No --game-jar given; stopping after loader boot (dry run)");
             return;
         }
-        applyAuthentication(options, logger);
+        String quickPlay = gameArgument(options.gameArgs, "--quickPlayMultiplayer");
+        if (quickPlay != null) {
+            System.setProperty("carbon.fiber.autoReconnect", "true");
+            System.setProperty("carbon.fiber.quickPlayTarget", quickPlay);
+        }
+        MicrosoftAuth.Session session = applyAuthentication(options, logger);
         ProtocolBridge bridge = null;
         if (options.bridgeServer != null) {
             String[] target = ProtocolBridge.parseAddress(options.bridgeServer);
             int targetPort = Integer.parseInt(target[1]);
             bridge = new ProtocolBridge(logger, options.bridgeDir, target[0], targetPort,
                     options.bridgePort, ProtocolBridge.detectVersion(target[0], targetPort),
-                    options.bridgeAccount);
+                    options.bridgeAccount || session != null, session);
             bridge.start();
             replaceGameArg(options.gameArgs, "--quickPlayMultiplayer", bridge.address());
+            System.setProperty("carbon.fiber.quickPlayTarget", bridge.address());
+        } else if (quickPlay != null && !isLocalTarget(ProtocolBridge.parseAddress(quickPlay)[0])) {
+            String[] target = ProtocolBridge.parseAddress(quickPlay);
+            int targetPort = Integer.parseInt(target[1]);
+            var info = new dev.carbon.fiber.ServerModProbe().probe(target[0], targetPort);
+            if (ProtocolBridge.needsTranslation(info, profile.id())) {
+                logger.info("Cross-version target detected: " + info.summary() + "; routing through ViaProxy");
+                bridge = new ProtocolBridge(logger, options.bridgeDir, target[0], targetPort,
+                        options.bridgePort, ProtocolBridge.normalizeBackendVersion(info.version()),
+                        session != null, session);
+                bridge.start();
+                replaceGameArg(options.gameArgs, "--quickPlayMultiplayer", bridge.address());
+                System.setProperty("carbon.fiber.quickPlayTarget", bridge.address());
+            } else {
+                logger.info("Quick-play target matches " + profile.id() + "; joining directly");
+            }
         }
         try {
             handoff(profile, side, gameLoader, options, logger);
@@ -165,6 +187,7 @@ public final class CarbonLauncher {
         if (side == CarbonEnvironment.CLIENT) {
             chain.add(new FiberScreenHook(logger));
             chain.add(new FiberKeyHook(logger));
+            chain.add(new FiberHandshakeHook(logger));
         }
 
         return new GameClassLoader(urls.toArray(URL[]::new),
@@ -175,8 +198,8 @@ public final class CarbonLauncher {
      * Resolves a Microsoft account for real multiplayer. With no --login flag
      * the game keeps its existing game arguments (offline mode still works).
      */
-    private static void applyAuthentication(Options options, CarbonLogger logger) throws Exception {
-        if (!options.login) return;
+    private static MicrosoftAuth.Session applyAuthentication(Options options, CarbonLogger logger) throws Exception {
+        if (!options.login) return null;
 
         MicrosoftAuth auth = new MicrosoftAuth();
         Path sessionFile = options.sessionFile != null ? options.sessionFile
@@ -197,6 +220,20 @@ public final class CarbonLauncher {
         replaceGameArg(options.gameArgs, "--accessToken", session.accessToken());
         replaceGameArg(options.gameArgs, "--userType", "msa");
         logger.info("Multiplayer authentication enabled");
+        return session;
+    }
+
+    private static boolean isLocalTarget(String host) {
+        String value = host.trim().toLowerCase();
+        return value.equals("127.0.0.1") || value.equals("localhost") || value.equals("0.0.0.0")
+                || value.equals("::1");
+    }
+
+    private static String gameArgument(List<String> args, String key) {
+        for (int i = 0; i < args.size(); i++) {
+            if (args.get(i).equals(key) && i + 1 < args.size()) return args.get(i + 1);
+        }
+        return null;
     }
 
     private static void replaceGameArg(List<String> args, String key, String value) {

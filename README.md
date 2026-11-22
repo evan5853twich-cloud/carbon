@@ -61,13 +61,14 @@ tools/                   Minecraft asset helpers
 | Capability | State |
 | --- | --- |
 | Carbon-native modules load, resolve, enable, disable, reload | Working + tested |
-| Fiber toggle/cascade/queue/Modrinth client | Engine working + tested; in-game screen not written |
+| Fiber toggle/cascade/queue/Modrinth client | Engine working + tested; in-game **Modules** and **Mod store** tabs implemented |
 | Fabric `fabric.mod.json` parsing + `ModInitializer` entrypoint | Working scaffold |
 | NeoForge `neoforge.mods.toml` parsing + `@Mod` class discovery | Working scaffold |
 | Fabric API event emulation | Not implemented |
 | NeoForge event bus / registry / capability emulation | Not implemented |
-| Real Minecraft bytecode hooks (mixins/ASM) | Pipeline exists, no hooks written |
-| Actually launching a Minecraft client | Not yet |
+| Real Minecraft bytecode hooks (ASM) | Implemented: title/keybind screens and modded-server configuration handshake |
+| Actually launching a Minecraft client | Working with Microsoft auth and quick-play multiplayer |
+| Modded-server join handshake (NeoForge / Fabric API) | Implemented; handshake emulation only, not mod API parity |
 
 Full native parity with Fabric API and NeoForge means reimplementing two large, moving APIs. That is the long pole of this project, not the loader skeleton.
 

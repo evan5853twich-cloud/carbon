@@ -1,0 +1,7061 @@
+{
+  "advertiseBuiltins": true,
+  "channels": [
+    {
+      "id": "alexsmobs:crow_dismount",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:crow_dismount",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:crow_mount_player",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:crow_mount_player",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:hurt_multipart",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "1",
+      "flow": "NONE"
+    },
+    {
+      "id": "alexsmobs:hurt_multipart",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "NONE"
+    },
+    {
+      "id": "alexsmobs:interact_multipart",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "1",
+      "flow": "NONE"
+    },
+    {
+      "id": "alexsmobs:interact_multipart",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "NONE"
+    },
+    {
+      "id": "alexsmobs:kangaroo_eat",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:kangaroo_eat",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:kangaroo_inventory_sync",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:kangaroo_inventory_sync",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:mosquito_dismount",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "1",
+      "flow": "NONE"
+    },
+    {
+      "id": "alexsmobs:mosquito_dismount",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "NONE"
+    },
+    {
+      "id": "alexsmobs:mosquito_mount_player",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:mosquito_mount_player",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:mungus_biome_change",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:mungus_biome_change",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:send_visual_flag",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:send_visual_flag",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:set_pupfish_chunk",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:set_pupfish_chunk",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:start_dancing",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:start_dancing",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:swing_arm",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "alexsmobs:swing_arm",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "alexsmobs:sync_entity_data",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:sync_entity_data",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:sync_entity_pos",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:sync_entity_pos",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:tarantula_hawk_sting",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:tarantula_hawk_sting",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:transmute_from_menu",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "alexsmobs:transmute_from_menu",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "alexsmobs:update_capsid",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:update_capsid",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:update_eagle_controls",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "alexsmobs:update_eagle_controls",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "alexsmobs:update_transmutables",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "alexsmobs:update_transmutables",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/ack",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/ack",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/backpack_cosmetics",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/backpack_cosmetics",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/change_augment",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/change_augment",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/check_shelf_key",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/check_shelf_key",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/farmhand_plant",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/farmhand_plant",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/lootbound_take_item",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/lootbound_take_item",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/navigate_backpack",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/navigate_backpack",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/open_backpack",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/open_backpack",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/open_customisation",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/open_customisation",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/pickpocket_backpack",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/pickpocket_backpack",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/rename_backpack",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/rename_backpack",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/request_customisation",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/request_customisation",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/request_management",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/request_management",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/response_shelf_key",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/response_shelf_key",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/set_augment_state",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/set_augment_state",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/shelf_place_animation",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/shelf_place_animation",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/show_equip_hint",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/show_equip_hint",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/sort_backpack",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/sort_backpack",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/sync_augment_change",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/sync_augment_change",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/sync_backpacks",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/sync_backpacks",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/sync_unlock_augment_bay",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/sync_unlock_augment_bay",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/sync_unlock_slot",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/sync_unlock_slot",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/sync_unlock_tracker",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/sync_unlock_tracker",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/sync_villager_backpack",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/sync_villager_backpack",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/unlock_augment_bat",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/unlock_augment_bat",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/unlock_backpack",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/unlock_backpack",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "backpacked:play/unlock_slot",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/unlock_slot",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/update_augment",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "backpacked:play/update_augment",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "chipped:main/v1/chipped/craft",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "chipped:main/v1/chipped/craft",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "v1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "cinematic:at_station",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:at_station",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "8",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:campfire_progress",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:campfire_progress",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "8",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:enchant_display",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:enchant_display",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "8",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:enchant_fx",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:enchant_fx",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "8",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:furnace_contents",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:furnace_contents",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "8",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:furnace_state",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:furnace_state",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "8",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:menu_display",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:menu_display",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "8",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:menu_fx",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:menu_fx",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "8",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:session_close",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:session_close",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "8",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:station_action",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "cinematic:station_action",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "8",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "cinematic:table_contents",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "cinematic:table_contents",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "8",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "comforts:auto_sleep",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "comforts:auto_sleep",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "comforts",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "comforts:place_bag",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "comforts:place_bag",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "comforts",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "copycats:config_sync",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "copycats:config_sync",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "3",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "copycats:fill_copycat",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "copycats:fill_copycat",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "3",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "corpse:open_additional_items",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "corpse:open_additional_items",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "corpse:open_history",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "corpse:open_history",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "corpse:request_death_history",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "corpse:request_death_history",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "corpse:show_corpse_inventory",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "corpse:show_corpse_inventory",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "corpse:spawn_death_particles",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "corpse:spawn_death_particles",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "corpse:switch_inventory_page",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "corpse:switch_inventory_page",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "corpse:transfer_items",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "corpse:transfer_items",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "crawlondemand:crawl_state",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "crawlondemand:crawl_state",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "crawlondemand",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:add_train",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:add_train",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:attached_computer",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:attached_computer",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:beam_effect",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:beam_effect",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:block_highlight",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:block_highlight",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:blueprint_complete_recipe",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:blueprint_complete_recipe",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:c_configure_train",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:c_configure_train",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:c_train_honk",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:c_train_honk",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:c_train_hud",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:c_train_hud",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:chain_conveyor_connect",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:chain_conveyor_connect",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:chain_conveyor_riding",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:chain_conveyor_riding",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:chain_package_interaction",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:chain_package_interaction",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:clear_container",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:clear_container",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:client_motion",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:client_motion",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:clientbound_chain_conveyor",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:clientbound_chain_conveyor",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:clipboard_edit",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:clipboard_edit",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_data_gatherer",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_data_gatherer",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_elevator_contact",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_elevator_contact",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_factory_panel",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_factory_panel",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_filter",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_filter",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_redstone_requester",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_redstone_requester",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_schedule",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_schedule",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_schematicannon",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_schematicannon",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_sequencer",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_sequencer",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_station",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_station",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_stock_keeper_categories",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_stock_keeper_categories",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_stockswitch",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_stockswitch",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_symmetry_wand",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_symmetry_wand",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_worldshaper",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:configure_worldshaper",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:connect_factory_panel",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:connect_factory_panel",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:contraption_actor_toggle",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:contraption_actor_toggle",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:contraption_block_changed",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:contraption_block_changed",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:contraption_collider_lock",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:contraption_collider_lock",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:contraption_collider_lock_request",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:contraption_collider_lock_request",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:contraption_disassemble",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:contraption_disassemble",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:contraption_interact",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:contraption_interact",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:contraption_relocation",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:contraption_relocation",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:contraption_seat_mapping",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:contraption_seat_mapping",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:contraption_stall",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:contraption_stall",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:controls_abort",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:controls_abort",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:controls_input",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:controls_input",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:destroy_curved_track",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:destroy_curved_track",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:ejector_award",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:ejector_award",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:ejector_elytra",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:ejector_elytra",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:elevator_set_floor",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:elevator_set_floor",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:extendo_interact",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:extendo_interact",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:factory_panel_effect",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:factory_panel_effect",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:fluid_splash",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:fluid_splash",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:funnel_flap",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:funnel_flap",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:gantry_update",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:gantry_update",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:glue_effect",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:glue_effect",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:glue_in_area",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:glue_in_area",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:glue_removed",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:glue_removed",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:instant_schematic",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:instant_schematic",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:knockback",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:knockback",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:left_click",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:left_click",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:limbswing_update",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:limbswing_update",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:linked_controller_bind",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:linked_controller_bind",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:linked_controller_input",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:linked_controller_input",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:linked_controller_use_lectern",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:linked_controller_use_lectern",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:lock_stock_keeper",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:lock_stock_keeper",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:logistics_package_request",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:logistics_package_request",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:logistics_stock_request",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:logistics_stock_request",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:logistics_stock_response",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:logistics_stock_response",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:minecart_controller",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:minecart_controller",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:minecart_coupling_creation",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:minecart_coupling_creation",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:mounted_storage_sync",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:mounted_storage_sync",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:observer_stressometer",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:observer_stressometer",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:package_destroyed",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:package_destroyed",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:package_port_configuration",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:package_port_configuration",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:packager_link_effect",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:packager_link_effect",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:persistent_data",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:persistent_data",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:place_arm",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:place_arm",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:place_curved_track",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:place_curved_track",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:place_ejector",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:place_ejector",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:place_package_port",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:place_package_port",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:place_schematic",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:place_schematic",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:potato_cannon",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:potato_cannon",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:radial_wrench_menu_submit",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:radial_wrench_menu_submit",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:redstone_requester_effect",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:redstone_requester_effect",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:refund_stock_keeper_category",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:refund_stock_keeper_category",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:relocate_train",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:relocate_train",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:remove_te",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:remove_te",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:remove_train",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:remove_train",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:request_floor_list",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:request_floor_list",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:s_configure_train",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:s_configure_train",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:s_place_arm",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:s_place_arm",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:s_place_ejector",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:s_place_ejector",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:s_place_package_port",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:s_place_package_port",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:s_train_honk",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:s_train_honk",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:s_train_hud",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:s_train_hud",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:s_train_prompt",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:s_train_prompt",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:select_curved_track",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:select_curved_track",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:server_debug_info",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:server_debug_info",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:server_speed",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:server_speed",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:shop_update",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:shop_update",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:soul_pulse",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:soul_pulse",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:stock_keeper_hide_category",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:stock_keeper_hide_category",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:submit_ghost_item",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:submit_ghost_item",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:symmetry_effect",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:symmetry_effect",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:sync_edge_group",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:sync_edge_group",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:sync_rail_graph",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:sync_rail_graph",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:sync_schematic",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:sync_schematic",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:toolbox_dispose_all",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:toolbox_dispose_all",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:toolbox_equip",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:toolbox_equip",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:track_graph_request",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:track_graph_request",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:track_graph_roll_call",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:track_graph_roll_call",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:train_collision",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:train_collision",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:train_map_request",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:train_map_request",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:train_map_sync",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:train_map_sync",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:trigger_ejector",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:trigger_ejector",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:tunnel_flap",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:tunnel_flap",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:update_elevator_floors",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:update_elevator_floors",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create:upload_schematic",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:upload_schematic",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:value_settings",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create:value_settings",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "6.0.10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_bb:c_bogie_menu",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_bb:c_bogie_menu",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_bb:c_bogie_style",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_bb:c_bogie_style",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_bb:s_bogie_menu",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_bb:s_bogie_menu",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:add_player_to_network",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:add_player_to_network",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:big_item_stack_list",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:big_item_stack_list",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:clear_networks",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:clear_networks",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:confirm_edit_menu",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:confirm_edit_menu",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:hidden_categories",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:hidden_categories",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:logistics_package_request",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:logistics_package_request",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:modify_network_lock_state",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:modify_network_lock_state",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:network_data",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:network_data",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:open_edit_menu",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:open_edit_menu",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:open_portable_stock_ticker",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:open_portable_stock_ticker",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:open_trash_menu",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:open_trash_menu",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:remove_all_toast_on_client",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:remove_all_toast_on_client",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:remove_player_from_network",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:remove_player_from_network",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:remove_toast_on_client",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:remove_toast_on_client",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:request_network_data",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:request_network_data",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:request_player_networks",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:request_player_networks",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:request_stock_update",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:request_stock_update",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:save_portable_stock_ticker_address",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:save_portable_stock_ticker_address",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:set_network_name",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:set_network_name",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:show_toast_on_client",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:show_toast_on_client",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:sync_trash_address",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:sync_trash_address",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:sync_trash_address_to_client",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:sync_trash_address_to_client",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:sync_trash_items_to_client",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:sync_trash_items_to_client",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "create_mobile_packages:toggle_bee_return_mode",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:toggle_bee_return_mode",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:toggle_filter_mode",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_mobile_packages:toggle_filter_mode",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "create_sa:gui_sync",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "create_sa",
+      "flow": "NONE"
+    },
+    {
+      "id": "create_sa:gui_sync",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "create_sa",
+      "flow": "NONE"
+    },
+    {
+      "id": "create_sa:key_decrease_reach",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "create_sa",
+      "flow": "NONE"
+    },
+    {
+      "id": "create_sa:key_decrease_reach",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "create_sa",
+      "flow": "NONE"
+    },
+    {
+      "id": "create_sa:key_flying",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "create_sa",
+      "flow": "NONE"
+    },
+    {
+      "id": "create_sa:key_flying",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "create_sa",
+      "flow": "NONE"
+    },
+    {
+      "id": "create_sa:key_increase_reach",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "create_sa",
+      "flow": "NONE"
+    },
+    {
+      "id": "create_sa:key_increase_reach",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "create_sa",
+      "flow": "NONE"
+    },
+    {
+      "id": "create_sa:saved_data_sync",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "create_sa",
+      "flow": "NONE"
+    },
+    {
+      "id": "create_sa:saved_data_sync",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "create_sa",
+      "flow": "NONE"
+    },
+    {
+      "id": "creeperoverhaul:main/v1/creeperoverhaul/cosmetics",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "creeperoverhaul:main/v1/creeperoverhaul/cosmetics",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "v1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "creeperoverhaul:main/v1/creeperoverhaul/set_cosmetic",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "creeperoverhaul:main/v1/creeperoverhaul/set_cosmetic",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "v1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "curios:break",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:break",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:client_page",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "curios:client_page",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "curios:destroy",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "curios:destroy",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "curios:grabbed_item",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:grabbed_item",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:open_curios",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "curios:open_curios",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "curios:open_vanilla",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "curios:open_vanilla",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "curios:quick_move",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:quick_move",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:server_page",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:server_page",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:set_icons",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:set_icons",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:sync_active",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:sync_active",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:sync_curios",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:sync_curios",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:sync_data",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:sync_data",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:sync_modifiers",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:sync_modifiers",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:sync_render",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:sync_render",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:sync_stack",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:sync_stack",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "curios:toggle_cosmetics",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "curios:toggle_cosmetics",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "curios:toggle_render",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "curios:toggle_render",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "deeperdarker:soul_elytra_boost",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "deeperdarker:soul_elytra_boost",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "deeperdarker:soul_elytra_client",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "deeperdarker:soul_elytra_client",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "deeperdarker:use_transmitter",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "deeperdarker:use_transmitter",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "dummmmmmy:s2c_animation",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "dummmmmmy:s2c_animation",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "dummmmmmy:s2c_damage_number",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "dummmmmmy:s2c_damage_number",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "easy_villagers:cycle_trades",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "easy_villagers:cycle_trades",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "easy_villagers:pick_up_villager",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "easy_villagers:pick_up_villager",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "easy_villagers:select_trade",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "easy_villagers:select_trade",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "easy_villagers:villager_particles",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "easy_villagers:villager_particles",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "effortlessbuilding:break_build_mode",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:break_build_mode",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "effortlessbuilding",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:build_mode_hint",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:build_mode_hint",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "effortlessbuilding",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:place_build_mode",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:place_build_mode",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "effortlessbuilding",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:query_ae2_count",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:query_ae2_count",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "effortlessbuilding",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:redo",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:redo",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "effortlessbuilding",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:sync_ae2_count",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "effortlessbuilding:sync_ae2_count",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "effortlessbuilding",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "effortlessbuilding:sync_modifiers",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "effortlessbuilding:sync_modifiers",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "effortlessbuilding",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "effortlessbuilding:sync_server_config",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "effortlessbuilding:sync_server_config",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "effortlessbuilding",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "effortlessbuilding:undo",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:undo",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "effortlessbuilding",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:update_modifiers",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:update_modifiers",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "effortlessbuilding",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:update_server_config",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "effortlessbuilding:update_server_config",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "effortlessbuilding",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "etched:edit_music_label",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "etched:edit_music_label",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "etched:invalid_etch_url",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "etched:invalid_etch_url",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "etched:play_block_music",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "etched:play_block_music",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "etched:play_entity_music",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "etched:play_entity_music",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "etched:set_album_jukebox_track",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "4",
+      "flow": "NONE"
+    },
+    {
+      "id": "etched:set_album_jukebox_track",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "NONE"
+    },
+    {
+      "id": "etched:set_url",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "4",
+      "flow": "NONE"
+    },
+    {
+      "id": "etched:set_url",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "NONE"
+    },
+    {
+      "id": "farmersdelight:flip_skillet",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "farmersdelight:flip_skillet",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "farmersdelight:rich_soil_boost_particles",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "farmersdelight:rich_soil_boost_particles",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "framedblocks:culling_update",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "framedblocks:culling_update",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "3",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "framedblocks:encode_saw_pattern",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "framedblocks:encode_saw_pattern",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "3",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "framedblocks:open_sign_screen",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "framedblocks:open_sign_screen",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "3",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "framedblocks:select_framing_saw_recipe",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "framedblocks:select_framing_saw_recipe",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "3",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "framedblocks:sign_update",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "framedblocks:sign_update",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "3",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "glitchcore:sync_config",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "glitchcore",
+      "flow": "NONE"
+    },
+    {
+      "id": "glitchcore:sync_config",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "glitchcore",
+      "flow": "NONE"
+    },
+    {
+      "id": "horseman:sync_horse_data",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "horseman:sync_horse_data",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "immersive_paintings:image_request",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "immersive_paintings:image_request",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "immersive_paintings:image_response",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "immersive_paintings:image_response",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "immersive_paintings:image_upload",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "immersive_paintings:image_upload",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "immersive_paintings:open_gui",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "immersive_paintings:open_gui",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "immersive_paintings:painting_delete",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "immersive_paintings:painting_delete",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "immersive_paintings:painting_edit",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "immersive_paintings:painting_edit",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "immersive_paintings:painting_list",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "immersive_paintings:painting_list",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "immersive_paintings:painting_register",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "immersive_paintings:painting_register",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "immersive_paintings:painting_register_response",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "immersive_paintings:painting_register_response",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "knightlib:network/clientbound",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "knightlib:network/clientbound",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "knightlib:network/serverbound",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "knightlib:network/serverbound",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "lootr:area_entity_symc",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:area_entity_symc",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "lootr-1.21.0-1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:close_cart",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:close_cart",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "lootr-1.21.0-1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:close_container",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:close_container",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "lootr-1.21.0-1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:container_status",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:container_status",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "lootr-1.21.0-1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:open_cart",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:open_cart",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "lootr-1.21.0-1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:open_container",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:open_container",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "lootr-1.21.0-1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:perform_break_effect",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:perform_break_effect",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "lootr-1.21.0-1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:refresh_section",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:refresh_section",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "lootr-1.21.0-1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:request_update",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "lootr:request_update",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "lootr-1.21.0-1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "lootr:sync_config",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "lootr:sync_config",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "lootr-1.21.0-1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:bidi_sync_configs",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "10",
+      "flow": "NONE"
+    },
+    {
+      "id": "moonlight:bidi_sync_configs",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "10",
+      "flow": "NONE"
+    },
+    {
+      "id": "moonlight:c2s_item_left_click",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "moonlight:c2s_item_left_click",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "moonlight:s2c_finalize_fluids",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:s2c_finalize_fluids",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:s2c_on_piston_moved_block",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:s2c_on_piston_moved_block",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:s2c_open_config_screen",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:s2c_open_config_screen",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:s2c_open_screen",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:s2c_open_screen",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:s2c_particle",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:s2c_particle",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:s2c_send_login",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:s2c_send_login",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:s2c_sync_world_data",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:s2c_sync_world_data",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "10",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "moonlight:s2c_update_box_block",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "moonlight:s2c_update_box_block",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "10",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "naturescompass:search",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "naturescompass:search",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "naturescompass",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "naturescompass:search_for_next",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "naturescompass:search_for_next",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "naturescompass",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "naturescompass:sync",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "naturescompass:sync",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "naturescompass",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "naturescompass:teleport",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "naturescompass:teleport",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "naturescompass",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:add_sub_account",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:add_sub_account",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:andesite_depositor_configuration",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:andesite_depositor_configuration",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:bank_account_label",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "numismatics:bank_account_label",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "numismatics:blaze_banker_edit",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:blaze_banker_edit",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:configure_sub_account",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:configure_sub_account",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:ghost_item_submit",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:ghost_item_submit",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:open_sub_account_edit_screen",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:open_sub_account_edit_screen",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:open_sub_accounts_menu",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:open_sub_accounts_menu",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:open_trust_list",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:open_trust_list",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:remove_sub_account",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:remove_sub_account",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:reset_sub_account_spending",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:reset_sub_account_spending",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:salepoint_card",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "numismatics:salepoint_card",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "numismatics:salepoint_energy_filter",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:salepoint_energy_filter",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:salepoint_fluid_filter",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:salepoint_fluid_filter",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:salepoint_purchase",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:salepoint_purchase",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:scroll_slot",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:scroll_slot",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:set_admin_mode",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "numismatics:set_admin_mode",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "numismatics:slider_style_price_configuration",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:slider_style_price_configuration",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:update_sub_accounts",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "numismatics:update_sub_accounts",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "numismatics:var_int_container_set_data",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "numismatics:var_int_container_set_data",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "numismatics:vendor_configuration",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "numismatics:vendor_configuration",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "2",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "olympusmythology:network/clientbound",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "olympusmythology:network/clientbound",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "olympusmythology:network/serverbound",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "olympusmythology:network/serverbound",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "owo:handshake",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "1.0.0",
+      "flow": "NONE"
+    },
+    {
+      "id": "owo:handshake",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0.0",
+      "flow": "NONE"
+    },
+    {
+      "id": "owo:handshake_off",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "1.0.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "owo:handshake_off",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "owo:local_packet",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "1.0.0",
+      "flow": "NONE"
+    },
+    {
+      "id": "owo:local_packet",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0.0",
+      "flow": "NONE"
+    },
+    {
+      "id": "owo:sync_screen_handler_properties",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "owo:sync_screen_handler_properties",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "platform:clientbound_entity_data",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "platform:clientbound_entity_data",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "polymorph:block_entity_listener",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "polymorph:block_entity_listener",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "polymorph",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "polymorph:highlight_recipe",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "polymorph:highlight_recipe",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "polymorph",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "polymorph:persistent_recipe_selection",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "polymorph:persistent_recipe_selection",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "polymorph",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "polymorph:player_recipe_selection",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "polymorph:player_recipe_selection",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "polymorph",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "polymorph:recipe_handshake",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "polymorph:recipe_handshake",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "polymorph",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "polymorph:recipe_sync",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "polymorph:recipe_sync",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "polymorph",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "polymorph:recipes_list",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "polymorph:recipes_list",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "polymorph",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "polymorph:update_preview",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "polymorph:update_preview",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "polymorph",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "ponder:clientbound_config",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "ponder:clientbound_config",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "ponder:clientbound_simple_action",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "ponder:clientbound_simple_action",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "ponder:serverbound_config",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "ponder:serverbound_config",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:change_hotbar_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:change_hotbar_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:do_emote_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "quark:do_emote_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "quark:double_door_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:double_door_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:handle_backpack_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:handle_backpack_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:harvest_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:harvest_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:inventory_transfer_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:inventory_transfer_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:matrix_enchanter_operation_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:matrix_enchanter_operation_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:place_variant_restore_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "quark:place_variant_restore_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "quark:place_variant_update_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:place_variant_update_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:request_emote_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:request_emote_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:scroll_crate_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:scroll_crate_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:scroll_on_bundle_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:scroll_on_bundle_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:set_lock_profile_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:set_lock_profile_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:share_item_c2s_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:share_item_c2s_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:share_item_s2c_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "quark:share_item_s2c_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "quark:sort_inventory_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:sort_inventory_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "quark:update_trident_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "quark:update_trident_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "rechiseled:main",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "1",
+      "flow": "NONE"
+    },
+    {
+      "id": "rechiseled:main",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "NONE"
+    },
+    {
+      "id": "refurbished_furniture:play/clear_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/clear_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/computer_open_program",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/computer_open_program",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/computer_state",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/computer_state",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/delete_link",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/delete_link",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/doorbell_notification",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/doorbell_notification",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/flash_item",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/flash_item",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/flip_animation",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/flip_animation",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/home_control_toggle",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/home_control_toggle",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/home_control_update_all",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/home_control_update_all",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/name_mailbox",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/name_mailbox",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/paddle_ball_action",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/paddle_ball_action",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/paddle_ball_ball_update",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/paddle_ball_ball_update",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/paddle_ball_event",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/paddle_ball_event",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/paddle_ball_opponent_name",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/paddle_ball_opponent_name",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/paddle_ball_paddle_position",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/paddle_ball_paddle_position",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/send_package",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/send_package",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/set_name",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/set_name",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/show_delivery_result",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/show_delivery_result",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/sync_fluid",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/sync_fluid",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/sync_link",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/sync_link",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/television_channel",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/television_channel",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/toggle_power",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/toggle_power",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/tool_animation",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/tool_animation",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/update_painting",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/update_painting",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/water_tap_animation",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/water_tap_animation",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/withdraw_experience",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/withdraw_experience",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/workbench_item_counts",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/workbench_item_counts",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/workbench_search_neighbours",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/workbench_search_neighbours",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/workbench_select_recipe",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "refurbished_furniture:play/workbench_select_recipe",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "sereneseasons:sync_season_cycle",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "sereneseasons",
+      "flow": "NONE"
+    },
+    {
+      "id": "sereneseasons:sync_season_cycle",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "sereneseasons",
+      "flow": "NONE"
+    },
+    {
+      "id": "spectrelib:sync",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "spectrelib:sync",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "spectrelib",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "stockmarket:market_data",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "stockmarket:market_data",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "stockmarket:open_shop_list",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "stockmarket:open_shop_list",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "stockmarket:open_stock_market",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "stockmarket:open_stock_market",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "stockmarket:request_market",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "stockmarket:request_market",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "stockmarket:request_shop_list",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "stockmarket:request_shop_list",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "stockmarket:request_trade_stats",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "stockmarket:request_trade_stats",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "stockmarket:shop_list",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "stockmarket:shop_list",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "stockmarket:trade_stats",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "stockmarket:trade_stats",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_cycle_selectable_container_item",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_cycle_selectable_container_item",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_request_map_data",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_request_map_data",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_request_open_cannon_gui",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_request_open_cannon_gui",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_select_merchant_trade",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_select_merchant_trade",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_set_blackboard",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_set_blackboard",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_set_present",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_set_present",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_set_speaker",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_set_speaker",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_set_text_holder",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_set_text_holder",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_set_trapped_present",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:c2s_set_trapped_present",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "supplementaries:pickle",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "5",
+      "flow": "NONE"
+    },
+    {
+      "id": "supplementaries:pickle",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "NONE"
+    },
+    {
+      "id": "supplementaries:s2c_cannon_particle",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_cannon_particle",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_cannonball",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_cannonball",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_control_cannon",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_control_cannon",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_flute_parrots",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_flute_parrots",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_launch_cannon_rider",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_launch_cannon_rider",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_open_configs",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_open_configs",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_particle",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_particle",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_piston_cooperators",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_piston_cooperators",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_play_song_notes",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_play_song_notes",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_play_speaker_message",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_play_speaker_message",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_pulley_attempt",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_pulley_attempt",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_send_knockback",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_send_knockback",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_send_login",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_send_login",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_set_sliding_block_entity",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_set_sliding_block_entity",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_set_song",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_set_song",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_sync_ambient_light",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_sync_ambient_light",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_sync_antique_ink",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_sync_antique_ink",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_sync_cannon_boat",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_sync_cannon_boat",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_sync_captured_mobs",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_sync_captured_mobs",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_sync_trades",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:s2c_sync_trades",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:show_time",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:show_time",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:sync_books",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:sync_books",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:sync_cannon",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "5",
+      "flow": "NONE"
+    },
+    {
+      "id": "supplementaries:sync_cannon",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "NONE"
+    },
+    {
+      "id": "supplementaries:sync_equipped_quiver",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "5",
+      "flow": "NONE"
+    },
+    {
+      "id": "supplementaries:sync_equipped_quiver",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "NONE"
+    },
+    {
+      "id": "supplementaries:sync_hourglass",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:sync_hourglass",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "supplementaries:sync_party_creeper",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "5",
+      "flow": "NONE"
+    },
+    {
+      "id": "supplementaries:sync_party_creeper",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "5",
+      "flow": "NONE"
+    },
+    {
+      "id": "tentaworks:rig_motion",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "tentaworks:rig_motion",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "8",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "tentaworks:rig_settings",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "tentaworks:rig_settings",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "8",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "tentaworks:rig_state",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "tentaworks:rig_state",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "8",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "timm:play_packet",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "timm:play_packet",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "vanillabackport:client_update_spear_swing",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "vanillabackport:client_update_spear_swing",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "vanillabackport:nautilus_screen_open",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "vanillabackport:nautilus_screen_open",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "vanillabackport:serverbound_select_bundle_item",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "vanillabackport:serverbound_select_bundle_item",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "vanillabackport:tracked_waypoint",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "vanillabackport:tracked_waypoint",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "vanillabackport:update_spear_swing",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "vanillabackport:update_spear_swing",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "watut:nbt_client",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "watut:nbt_client",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0.0",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "watut:nbt_server",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "watut:nbt_server",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1.0.0",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waves:presence",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waves:presence",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "1",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:clientbound_set_preferences",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:clientbound_set_preferences",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:edit_waystone",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:edit_waystone",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:edit_waystone_group",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:edit_waystone_group",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:entity_position_sync",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:entity_position_sync",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:epitaph_activation",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:epitaph_activation",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:inventory_button",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:inventory_button",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:known_waystones",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:known_waystones",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:personal_waystone_settings",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:personal_waystone_settings",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:player_waystone_cooldowns",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:player_waystone_cooldowns",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:remove_waystone",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:remove_waystone",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:remove_waystone_group",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:remove_waystone_group",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:request_edit_waystone",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:request_edit_waystone",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:request_manage_waystone_modifiers",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:request_manage_waystone_modifiers",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:select_waystone",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:select_waystone",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:serverbound_set_preferences",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:serverbound_set_preferences",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:sort_waystone",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:sort_waystone",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:sort_waystone_group",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:sort_waystone_group",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "SERVERBOUND"
+    },
+    {
+      "id": "waystones:sorting_index",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:sorting_index",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:sync_config",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:sync_config",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:teleport_effect",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:teleport_effect",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:update_waystone",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:update_waystone",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:warp_plate_eject_effect",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:warp_plate_eject_effect",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:waystone_groups",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:waystone_groups",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:waystone_removed",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "waystones:waystone_removed",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "4",
+      "flow": "CLIENTBOUND"
+    },
+    {
+      "id": "weaponmaster_ydm:bl1-c",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:bl1-c",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:bl1-s",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:bl1-s",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:gscs1-s",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:gscs1-s",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:ha1-c",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:ha1-c",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:ha1-s",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:ha1-s",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:ht1-c",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:ht1-c",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:ht1-s",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:ht1-s",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:is1-c",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:is1-c",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:is1-s",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:is1-s",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:pos1-c",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:pos1-c",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:pos1-s",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:pos1-s",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:rot1-c",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:rot1-c",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:rot1-s",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:rot1-s",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:sa1-c",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:sa1-c",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:sa1-s",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:sa1-s",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:scale1-c",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:scale1-c",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:scale1-s",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:scale1-s",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:sh1-c",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:sh1-c",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:sm1-c",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:sm1-c",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:sm1-s",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:sm1-s",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:ss1-c",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:ss1-c",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:ss1-s",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:ss1-s",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:tgl1-c",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:tgl1-c",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:tgl1-s",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:tgl1-s",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:uis1-c",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:uis1-c",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:uis1-s",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:uis1-s",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:wl1-c",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:wl1-c",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:wl1-s",
+      "protocol": "CONFIGURATION",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    },
+    {
+      "id": "weaponmaster_ydm:wl1-s",
+      "protocol": "PLAY",
+      "optional": true,
+      "version": "networking",
+      "flow": "NONE"
+    }
+  ]
+}

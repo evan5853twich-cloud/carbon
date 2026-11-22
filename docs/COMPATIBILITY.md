@@ -24,12 +24,14 @@ A mod jar is metadata **plus calls into its loader's API**. Loading the class is
 | API surface | State |
 | --- | --- |
 | Fabric `ModInitializer.onInitialize` / client / server | Bridged |
-| Fabric API (registry callbacks, networking, events, transfer, rendering) | Not implemented |
+| Fabric API mod-facing (registry callbacks, networking, events, transfer, rendering) | Not implemented |
 | NeoForge `@Mod` constructor | Bridged |
 | NeoForge FML event bus, `@EventBusSubscriber`, registries, capabilities, networking, config | Not implemented |
 | Sinytra-style Fabric-on-NeoForge API translation | Not implemented |
 
 So: a plain Fabric entrypoint class will be constructed, and a plain `@Mod` class will be constructed. A mod that calls Fabric API or NeoForge FML will hit `NoClassDefFoundError` until those shims exist. **Carbon is not yet a drop-in replacement for either loader.**
+
+The server-join handshake described in `FIBER.md` is separate from this table. It answers the wire-level configuration packets needed to enter a modded server; it does not implement the mod-facing Fabric API or NeoForge FML APIs listed above.
 
 ## Why this is the honest plan
 

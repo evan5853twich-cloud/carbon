@@ -3,8 +3,6 @@ package dev.carbon.ingame;
 import dev.carbon.api.CarbonLogger;
 import dev.carbon.fiber.FiberEngine;
 import dev.carbon.fiber.FiberStore;
-import dev.carbon.fiber.ModrinthModels;
-import dev.carbon.fiber.ServerModProbe;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -15,9 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The full in-game Fiber manager: live modules, a Modrinth store, and a
- * server mod-list probe/reconciler. Compiled against the mapped game jar and
- * loaded by Carbon's game classloader through the reflection bootstrap.
+ * The in-game Fiber manager: live modules and a Modrinth store. Compiled
+ * against the mapped game jar and loaded by Carbon's game classloader through
+ * the reflection bootstrap.
  */
 public final class FiberListScreen extends Screen {
     private static final CarbonLogger LOG = CarbonLogger.of("Fiber/UI");
@@ -27,33 +25,24 @@ public final class FiberListScreen extends Screen {
     private int tab;
     private int page;
     private String query = "";
-    private String host = "localhost";
-    private String port = "25565";
     private String status = "Ready";
     private final List<String> detail = new ArrayList<>();
-    private ServerModProbe.ServerInfo serverInfo;
-    private FiberStore.Plan plan;
     private boolean busy;
     private List<FiberStore.StoreItem> storeResults = List.of();
 
     public FiberListScreen() {
-        this(0, 0, "", "localhost", "25565", "Ready", List.of(), null, null, false, List.of());
+        this(0, 0, "", "Ready", List.of(), false, List.of());
     }
 
-    private FiberListScreen(int tab, int page, String query, String host, String port,
-                              String status, List<String> detail, ServerModProbe.ServerInfo serverInfo,
-                              FiberStore.Plan plan, boolean busy,
-                              List<FiberStore.StoreItem> storeResults) {
+    private FiberListScreen(int tab, int page, String query, String status,
+                            List<String> detail, boolean busy,
+                            List<FiberStore.StoreItem> storeResults) {
         super(Component.literal("Fiber"));
         this.tab = tab;
         this.page = page;
         this.query = query;
-        this.host = host;
-        this.port = port;
         this.status = status;
         this.detail.addAll(detail);
-        this.serverInfo = serverInfo;
-        this.plan = plan;
         this.busy = busy;
         this.storeResults = storeResults == null ? List.of() : List.copyOf(storeResults);
         engine = FiberService.get();
@@ -68,18 +57,17 @@ public final class FiberListScreen extends Screen {
     protected void init() {
         super.init();
         int left = this.width / 2 - 150;
-        // Tabs occupy y=14..34; inputs y=40..60; list rows start below both so
-        // text fields never steal clicks from the tab buttons.
+        // Tabs occupy y=14..34; the search field y=40..60; list rows start below
+        // both so text fields never steal clicks from the tab buttons.
         int top = 70;
 
         this.addRenderableWidget(tabButton("Modules", 0, left, 14));
         this.addRenderableWidget(tabButton("Mod store", 1, left + 102, 14));
-        this.addRenderableWidget(tabButton("Server sync", 2, left + 204, 14));
 
-        switch (tab) {
-            case 1 -> buildStore(left, top);
-            case 2 -> buildServer(left, top);
-            default -> buildModules(left, top);
+        if (tab == 1) {
+            buildStore(left, top);
+        } else {
+            buildModules(left, top);
         }
 
         this.addRenderableWidget(Button.builder(Component.literal("Done"),
@@ -88,10 +76,10 @@ public final class FiberListScreen extends Screen {
     }
 
     private Button tabButton(String label, int target, int x, int y) {
-        Button button = Button.builder(Component.literal((tab == target ? "[ " : "  ") + label + (tab == target ? " ]" : "  ")),
-                        pressed -> reopen(target, 0, query, status, detail, serverInfo, plan, storeResults))
+        return Button.builder(
+                        Component.literal((tab == target ? "[ " : "  ") + label + (tab == target ? " ]" : "  ")),
+                        pressed -> reopen(target, 0, query, status, detail, storeResults))
                 .pos(x, y).size(100, 20).build();
-        return button;
     }
 
     private void buildModules(int left, int top) {
@@ -143,39 +131,12 @@ public final class FiberListScreen extends Screen {
         pager(left, results.size());
     }
 
-    private void buildServer(int left, int top) {
-        EditBox hostBox = new EditBox(this.font, left, 40, 180, 20, Component.literal("Server host"));
-        hostBox.setValue(host);
-        hostBox.setResponder(value -> host = value);
-        this.addRenderableWidget(hostBox);
-        EditBox portBox = new EditBox(this.font, left + 186, 40, 60, 20, Component.literal("Port"));
-        portBox.setValue(port);
-        portBox.setResponder(value -> port = value);
-        this.addRenderableWidget(portBox);
-        this.addRenderableWidget(Button.builder(Component.literal("Check"),
-                        pressed -> async(this::probeServer, detail))
-                .pos(left + 252, 40).size(48, 20).build());
-
-        if (serverInfo != null) {
-            detail.add("Server: " + serverInfo.summary());
-            serverInfo.mods().forEach(mod -> detail.add("  " + mod.id() + " " + mod.version()));
-        }
-        if (plan != null) {
-            plan.install().forEach(id -> detail.add("Need: " + id));
-            plan.remove().forEach(id -> detail.add("Extra: " + id));
-            this.addRenderableWidget(Button.builder(Component.literal("Apply mod sync"),
-                            pressed -> async(() -> engine.applyReconciliation(plan).message(), detail))
-                    .pos(left, top).size(300, 20).build());
-        }
-    }
-
     /** Searches Modrinth off-thread and caches results for later tab switches. */
     private void asyncSearch() {
         if (busy || this.minecraft == null) return;
         net.minecraft.client.Minecraft client = this.minecraft;
         String term = query;
-        reopen(tab, page, query, host, port, "Searching Modrinth...", detail,
-                serverInfo, plan, true, storeResults);
+        reopen(tab, page, query, "Searching Modrinth...", detail, true, storeResults);
         Thread thread = new Thread(() -> {
             List<FiberStore.StoreItem> found = List.of();
             String message;
@@ -192,8 +153,7 @@ public final class FiberListScreen extends Screen {
                 List<String> updated = new ArrayList<>(detail);
                 updated.add(0, finalMessage);
                 while (updated.size() > 7) updated.remove(updated.size() - 1);
-                reopen(tab, page, query, host, port, finalMessage, updated,
-                        serverInfo, plan, false, finalResults);
+                reopen(tab, page, query, finalMessage, updated, false, finalResults);
             });
         }, "fiber-ui-search");
         thread.setDaemon(true);
@@ -203,13 +163,13 @@ public final class FiberListScreen extends Screen {
     private void pager(int left, int total) {
         int pages = Math.max(1, (total + ROWS - 1) / ROWS);
         this.addRenderableWidget(Button.builder(Component.literal("<"),
-                        pressed -> reopen(tab, Math.max(0, page - 1), query, status, detail, serverInfo, plan, storeResults))
+                        pressed -> reopen(tab, Math.max(0, page - 1), query, status, detail, storeResults))
                 .pos(left, this.height - 50).size(30, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal((page + 1) + "/" + pages),
                         pressed -> {})
                 .pos(left + 34, this.height - 50).size(60, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal(">"),
-                        pressed -> reopen(tab, Math.min(pages - 1, page + 1), query, status, detail, serverInfo, plan, storeResults))
+                        pressed -> reopen(tab, Math.min(pages - 1, page + 1), query, status, detail, storeResults))
                 .pos(left + 98, this.height - 50).size(30, 20).build());
     }
 
@@ -224,7 +184,7 @@ public final class FiberListScreen extends Screen {
     private void async(java.util.function.Supplier<String> operation, List<String> lines) {
         if (busy || this.minecraft == null) return;
         net.minecraft.client.Minecraft client = this.minecraft;
-        reopen(tab, page, query, host, port, "Working...", lines, serverInfo, plan, true, storeResults);
+        reopen(tab, page, query, "Working...", lines, true, storeResults);
         Thread thread = new Thread(() -> {
             String message;
             try {
@@ -238,45 +198,30 @@ public final class FiberListScreen extends Screen {
                 List<String> updated = new ArrayList<>(lines);
                 if (!finalMessage.isBlank()) updated.add(0, finalMessage);
                 while (updated.size() > 7) updated.remove(updated.size() - 1);
-                reopen(tab, page, query, host, port, finalMessage, updated,
-                        serverInfo, plan, false, storeResults);
+                reopen(tab, page, query, finalMessage, updated, false, storeResults);
             });
         }, "fiber-ui-action");
         thread.setDaemon(true);
         thread.start();
     }
 
-    private String probeServer() {
-        int parsedPort;
-        try {
-            parsedPort = Integer.parseInt(port.trim());
-        } catch (NumberFormatException e) {
-            return "Invalid port: " + port;
-        }
-        serverInfo = engine.probeServer(host.trim(), parsedPort);
-        plan = engine.reconcilePlan(serverInfo);
-        return serverInfo.summary() + " | " + plan.reason();
+    private void reopen(int newTab, int newPage, String newQuery, String newStatus,
+                        List<String> lines, List<FiberStore.StoreItem> results) {
+        reopen(newTab, newPage, newQuery, newStatus, lines, false, results);
     }
 
     private void reopen(int newTab, int newPage, String newQuery, String newStatus,
-                        List<String> lines, ServerModProbe.ServerInfo info, FiberStore.Plan newPlan,
-                        List<FiberStore.StoreItem> results) {
-        reopen(newTab, newPage, newQuery, host, port, newStatus, lines, info, newPlan, false, results);
-    }
-
-    private void reopen(int newTab, int newPage, String newQuery, String newHost, String newPort,
-                        String newStatus, List<String> lines, ServerModProbe.ServerInfo info,
-                        FiberStore.Plan newPlan, boolean isBusy,
+                        List<String> lines, boolean isBusy,
                         List<FiberStore.StoreItem> results) {
         if (this.minecraft == null) return;
-        this.minecraft.setScreen(new FiberListScreen(newTab, newPage, newQuery, newHost, newPort,
-                newStatus, lines, info, newPlan, isBusy, results));
+        this.minecraft.setScreen(new FiberListScreen(newTab, newPage, newQuery, newStatus,
+                lines, isBusy, results));
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         this.renderBackground(graphics, mouseX, mouseY, delta);
-        graphics.drawCenteredString(this.font, "Fiber — modules, store and server sync",
+        graphics.drawCenteredString(this.font, "Fiber — modules and mod store",
                 this.width / 2, 6, 0xFFFFFF);
         int y = this.height - 140;
         graphics.drawString(this.font, status, this.width / 2 - 150, y, 0xFFFF00);
