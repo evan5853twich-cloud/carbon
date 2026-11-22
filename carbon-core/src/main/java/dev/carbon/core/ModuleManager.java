@@ -37,6 +37,7 @@ public final class ModuleManager {
     private final Map<String, ModuleHandle> handles = new LinkedHashMap<>();
     private final List<ModuleSourceAdapter> adapters = new ArrayList<>();
     private final ClassLoader parentLoader;
+    private final ApiJarProvider apiProvider;
 
     private LifecyclePhase currentPhase = LifecyclePhase.PRE_INIT;
 
@@ -46,8 +47,14 @@ public final class ModuleManager {
 
     public ModuleManager(CarbonEnvironment environment, String gameVersion, CarbonLogger logger,
                          ClassLoader parentLoader) {
+        this(environment, gameVersion, logger, parentLoader, ApiJarProvider.none());
+    }
+
+    public ModuleManager(CarbonEnvironment environment, String gameVersion, CarbonLogger logger,
+                         ClassLoader parentLoader, ApiJarProvider apiProvider) {
         this.logger = logger;
         this.parentLoader = parentLoader;
+        this.apiProvider = apiProvider;
         this.runtime = new DefaultRuntime(gameVersion, environment, eventBus, logger);
         this.adapters.add(new CarbonModuleAdapter());
         CarbonApi.initialize(runtime);
@@ -109,12 +116,26 @@ public final class ModuleManager {
         }
 
         ModuleClassLoader loader = new ModuleClassLoader(source.metadata().id(),
-                new URL[]{jar.toUri().toURL()}, parentLoader);
+                classpathFor(jar, source.adapter()), parentLoader);
         CarbonModule instance = source.adapter().createModule(source.metadata(), loader);
         ModuleHandle handle = new ModuleHandle(source.metadata(), instance, loader, Optional.of(jar));
         handles.put(source.metadata().id(), handle);
         logger.info("Loaded " + source.metadata() + " via " + source.adapter().loaderId());
         return handle;
+    }
+
+    /**
+     * Builds a module's private classpath: the module jar itself followed by the
+     * API jars for its loader (Fabric API, NeoForge FML). Keeping these loader
+     * APIs off the shared parent is what lets Fabric and NeoForge mods coexist
+     * in one live session.
+     */
+    private URL[] classpathFor(Path jar, ModuleSourceAdapter adapter)
+            throws java.net.MalformedURLException {
+        List<URL> urls = new ArrayList<>();
+        urls.add(jar.toUri().toURL());
+        urls.addAll(apiProvider.urlsFor(adapter.loaderId()));
+        return urls.toArray(URL[]::new);
     }
 
     /** Reads a jar through the registered adapters without loading or registering it. */
@@ -288,7 +309,7 @@ public final class ModuleManager {
             Optional<ResolvedSource> source = resolveSource(old.source().get());
             if (source.isEmpty()) throw new CarbonException("Source vanished: " + old.source().get());
             ModuleClassLoader loader = new ModuleClassLoader(old.id(),
-                    new URL[]{old.source().get().toUri().toURL()}, parentLoader);
+                    classpathFor(old.source().get(), source.get().adapter()), parentLoader);
             CarbonModule instance = source.get().adapter().createModule(source.get().metadata(), loader);
             ModuleHandle fresh = new ModuleHandle(source.get().metadata(), instance, loader, old.source());
             handles.put(old.id(), fresh);

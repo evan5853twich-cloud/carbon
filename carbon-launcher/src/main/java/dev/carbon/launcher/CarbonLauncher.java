@@ -8,6 +8,7 @@ import dev.carbon.auth.MicrosoftAuth;
 import dev.carbon.compat.fabric.FabricModAdapter;
 import dev.carbon.compat.neoforge.NeoForgeModAdapter;
 import dev.carbon.core.CarbonException;
+import dev.carbon.core.DirectoryApiProvider;
 import dev.carbon.core.ModuleHandle;
 import dev.carbon.core.ModuleManager;
 import dev.carbon.core.transform.GameClassLoader;
@@ -16,6 +17,7 @@ import dev.carbon.ingame.FiberHandshakeHook;
 import dev.carbon.ingame.FiberKeyHook;
 import dev.carbon.ingame.FiberScreenHook;
 import dev.carbon.ingame.FiberService;
+import dev.carbon.fiber.FiberApiSetup;
 import dev.carbon.fiber.FiberEngine;
 import dev.carbon.fiber.FiberModule;
 import dev.carbon.version.VersionContribution;
@@ -55,12 +57,19 @@ public final class CarbonLauncher {
             parent = gameLoader;
         }
 
-        ModuleManager manager = new ModuleManager(side, profile.id(), logger, parent);
-        manager.registerAdapter(new FabricModAdapter());
-        manager.registerAdapter(new NeoForgeModAdapter());
-
         Path modsDir = options.modsDir;
         Files.createDirectories(modsDir);
+
+        // Fabric and NeoForge mods compile against their loader APIs. Provision
+        // those once into a private directory and expose them only to modules of
+        // the matching loader, so both APIs can coexist in one live session.
+        Path apiDir = options.apiDir != null ? options.apiDir : modsDir.resolveSibling("carbon-apis");
+        FiberApiSetup.prepare(apiDir, profile.id(), logger);
+        DirectoryApiProvider apiProvider = new DirectoryApiProvider(apiDir);
+
+        ModuleManager manager = new ModuleManager(side, profile.id(), logger, parent, apiProvider);
+        manager.registerAdapter(new FabricModAdapter());
+        manager.registerAdapter(new NeoForgeModAdapter());
 
         FiberEngine fiber = new FiberEngine(manager, modsDir);
         manager.runtime().publish(FiberEngine.class, fiber);
@@ -266,6 +275,7 @@ public final class CarbonLauncher {
         Path classpathFile;
         CarbonEnvironment side = CarbonEnvironment.CLIENT;
         Path modsDir = Path.of("mods");
+        Path apiDir;
         boolean dryRun;
         boolean listVersions;
         boolean login;
@@ -294,6 +304,7 @@ public final class CarbonLauncher {
                         default -> CarbonEnvironment.CLIENT;
                     };
                     case "--mods" -> options.modsDir = Path.of(next(args, ++i, arg));
+                    case "--api-dir" -> options.apiDir = Path.of(next(args, ++i, arg));
                     case "--game-jar" -> options.gameJarArg = next(args, ++i, arg);
                     case "--library" -> options.libraries.add(Path.of(next(args, ++i, arg)));
                     case "--classpath-file" -> options.classpathFile = Path.of(next(args, ++i, arg));

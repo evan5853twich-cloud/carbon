@@ -18,7 +18,8 @@ Fiber is not a wiring/redstone mod. It is a **live module manager** built into C
   - **Mod store** — search Modrinth, install, update and uninstall jars while the game runs.
   Manual mod installs stay in the mod store. Server probing/reconciliation is CLI-only via `--sync-server`; it is not a menu in game.
   All network work runs off the render thread. The hooks are ASM transformers so they work with the mapped game jar without a compile-time dependency on Minecraft.
-- `FiberStore` — persistent install index (`fiber-installed.json`), Modrinth search/version resolution, loader preference, SHA-1 + size verification, atomic downloads, and rollback when injection fails.
+- `FiberStore` — persistent install index (`fiber-installed.json`), Modrinth search/version resolution, loader preference, SHA-1 + size verification, atomic downloads, required dependency auto-install, and rollback when injection fails.
+- **Loader API provisioning** (`FiberApiSetup`, `ApiJarProvider`, `DirectoryApiProvider`): on first launch Carbon downloads Fabric API + Fabric Loader (and unpacks the 50 jar-in-jar API modules) into `carbon-apis/fabric`, and the NeoForge universal/FML/event-bus/config jars into `carbon-apis/neoforge`. `ModuleManager` adds only the matching loader's jars to each module's private `ModuleClassLoader`, so Fabric and NeoForge APIs coexist in one live session. Override the directory with `--api-dir`. Dependencies already satisfied this way (`fabric`, `fabric-api`, `neoforge`, `fml`, `eventbus`) are treated as built-ins.
 - `ModuleManager.remove(id)` — full unload for store uninstalls (shutdown, listener cleanup, classloader close, registry removal).
 - `ServerModProbe` — 1.7+ Server List Ping. Reads `version.name` and any `modinfo`/`mods`/`forgeData.mods` list a server publishes.
 - **Modded-server join handshake** (`carbon-ingame`): a minimal ASM patch lets a vanilla-based Carbon client pass configuration negotiation on NeoForge 21.1.x and the tested Fabric API 1.21.1 handshake. NeoForge answers `neoforge:register`, `neoforge:network`, the registry/enum/feature-flag tasks, Framework channels, and the Bad Packets channel-sync registration. Fabric answers `minecraft:register`, `c:version`, `c:register`, and the optional registry-sync completion. PLAY is only claimed when a live log confirms it.
@@ -79,7 +80,8 @@ native Carbon packet translation.
 - Real class-unload verification (currently best-effort via classloader close + GC eligibility).
 - World-save/reopen flow for modules with `requiresWorldReload`.
 - A globally authoritative server mod list: the vanilla status packet has no mod field. When a server does not publish one, Fiber only proposes installs it can identify; it never removes local mods based on a guess.
-- Fabric API / NeoForge FML event emulation — see `COMPATIBILITY.md`. Most real mods will still fail at runtime when they call those APIs.
+- Full Fabric Loader / NeoForge FML **runtime** parity — see `COMPATIBILITY.md`. The real API jars are now present and a plain NeoForge mod (`appleskin`, which needs FML configs and event-bus registration) loads and enables in the isolated harness. This is **class-loading compatibility**, not mod-content compatibility: FML events are never posted, mixins are not applied, and the Fabric event bus is not driven.
+- **Fabric bytecode remapping.** Production Fabric mods reference Minecraft's intermediary names (`net.minecraft.class_8710`); Carbon runs the Mojang-named game jar and has no intermediary→named remapper, so Fabric mods that touch Minecraft classes still fail to link. Adding the Fabric API jars does not solve this. Implementing a tiny-remapper inside the module classloader is a separate piece of work, and even that would not apply mixins.
 - Update-all sweep and zip-based bug reports.
 - Roadmap only: an optional IP popularity scan that looks up a server address publicly and proposes a curated mod list for that server. This is not implemented.
 

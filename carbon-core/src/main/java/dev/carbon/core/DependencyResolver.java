@@ -18,8 +18,11 @@ import java.util.Set;
 /** Dependency validation, topological ordering and reverse-dependency lookup. */
 public final class DependencyResolver {
     /** Capabilities supplied by the loader or the game itself. */
+    // Loader APIs are provisioned into module classloaders by FiberApiSetup,
+    // so they count as satisfied even though they are not registered modules.
     public static final Set<String> BUILTINS = Set.of(
-            "minecraft", "carbon", "carbon-api", "fabricloader", "neoforge", "forge", "java"
+            "minecraft", "carbon", "carbon-api", "fabricloader", "fabric", "fabric-api",
+            "neoforge", "forge", "fml", "fancymodloader", "eventbus", "java"
     );
 
     private DependencyResolver() {}

@@ -124,6 +124,31 @@ public final class ModrinthClient {
         }
     }
 
+    /**
+     * Downloads an arbitrary jar URL into {@code directory} under {@code filename}.
+     * Used for loader API jars hosted outside Modrinth (NeoForge Maven).
+     */
+    public Path downloadUrl(String url, Path directory, String filename)
+            throws IOException, InterruptedException {
+        Files.createDirectories(directory);
+        Path target = directory.resolve(safeName(filename));
+        if (Files.isRegularFile(target) && Files.size(target) > 0) return target;
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                .header("User-Agent", USER_AGENT)
+                .timeout(Duration.ofSeconds(30))
+                .GET()
+                .build();
+        HttpResponse<byte[]> response = http.send(request, HttpResponse.BodyHandlers.ofByteArray());
+        if (response.statusCode() / 100 != 2) {
+            throw new IOException("Download failed with HTTP " + response.statusCode() + " for " + url);
+        }
+        Path temporary = directory.resolve(safeName(filename) + ".part");
+        Files.write(temporary, response.body());
+        Files.move(temporary, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        return target;
+    }
+
     public Path download(ModrinthModels.File file, Path directory) throws IOException, InterruptedException {
         return download(file, directory, true);
     }
