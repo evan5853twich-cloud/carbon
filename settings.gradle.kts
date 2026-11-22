@@ -10,6 +10,7 @@ include(
     "carbon-compat-neoforge",
     "carbon-example-module",
     "carbon-launcher",
+    "minecraft-installer",
     "versions:common",
     "versions:v1_20_1",
     "versions:v1_21_1",

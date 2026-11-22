@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Launch4j configuration for Carbon.exe. Paths are relative to this file, which
+  tools/build-windows-dist.sh places in the staging distribution root.
+-->
+<launch4jConfig>
+  <dontWrapJar>false</dontWrapJar>
+  <headerType>gui</headerType>
+  <jar>boot.jar</jar>
+  <outfile>Carbon.exe</outfile>
+  <errTitle>Carbon Launcher</errTitle>
+  <chdir>.</chdir>
+  <priority>normal</priority>
+  <downloadUrl>https://adoptium.net/</downloadUrl>
+  <supportUrl>https://github.com/evan5853/carbon</supportUrl>
+  <stayAlive>false</stayAlive>
+  <restartOnCrash>false</restartOnCrash>
+  <icon>carbon.ico</icon>
+  <classPath>
+    <mainClass>dev.carbon.launcher.CarbonLauncher</mainClass>
+    <cp>lib/*</cp>
+  </classPath>
+  <jre>
+    <path>jre</path>
+    <requiresJdk>false</requiresJdk>
+    <requires64Bit>true</requires64Bit>
+    <minVersion>21</minVersion>
+    <opt>-Dcarbon.app.dir="%EXEDIR%"</opt>
+  </jre>
+  <versionInfo>
+    <fileVersion>0.1.0.1</fileVersion>
+    <txtFileVersion>0.1.0-alpha.1</txtFileVersion>
+    <fileDescription>Carbon Minecraft Launcher</fileDescription>
+    <copyright>Carbon contributors</copyright>
+    <productVersion>0.1.0.1</productVersion>
+    <txtProductVersion>0.1.0-alpha.1</txtProductVersion>
+    <productName>Carbon</productName>
+    <companyName>Carbon</companyName>
+    <internalName>Carbon</internalName>
+    <originalFilename>Carbon.exe</originalFilename>
+  </versionInfo>
+</launch4jConfig>

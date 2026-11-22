@@ -1,67 +1,94 @@
-# Windows deployment (main PC)
+# Windows launcher
 
-Carbon is installed on the Windows PC at:
+Carbon ships as a portable Windows x64 ZIP with a classic desktop launcher.
+No system Java, Python, scripts or manual game preparation are required.
 
-```
-C:\Users\User\carbon\
-  jdk\                     portable Temurin JDK 21.0.13.1+2 (x64)
-  dist\lib\*.jar           Carbon launcher + modules + dependencies
-  tools\                   prepare_game.py, mojang_to_tiny.py, tiny-remapper-fat.jar
-  game\                    prepared Minecraft 1.21.1 jar, libraries, classpath, mods, run
-  play.bat / play.ps1      launch Minecraft through Carbon
-  prepare.bat / prepare.ps1 regenerate the game jar/libraries (after version changes)
-  install.bat / install.ps1 unpack the portable JDK
-  screenshot.ps1, *.ps1     deployment diagnostics
+## Build the release
+
+On Linux with JDK 21, `curl`, `unzip` and `python3`:
+
+```bash
+./tools/build-windows-dist.sh
 ```
 
-## Play
+The script:
 
-Double-click the desktop shortcut **Carbon Minecraft 1.21.1**
-(or run `C:\Users\User\carbon\play.bat`) for offline singleplayer.
+1. runs `installDist` to build the Carbon jars,
+2. copies them plus the icon, launcher config and TinyRemapper into a staging
+   folder,
+3. downloads a Temurin JRE 21 Windows x64 runtime from Adoptium,
+4. builds `Carbon.exe` with launch4j (downloaded from Maven Central on demand),
+5. writes `README.txt` and `install.ps1`, then zips everything.
 
-For real multiplayer, skins and your own account, double-click
-**Carbon Minecraft 1.21.1 (Online)** (or run `play-online.bat`). On first use
-it prints an Azure device code — open the displayed URL and enter the code.
-The session token is cached in `C:\Users\User\carbon\session.json`.
-
-In game, press **H** on any screen or click the **Fiber** button on the title
-screen to open the built-in manager: live modules, a Modrinth store (install /
-update / uninstall) and a server mod-list checker.
-
-For a server running a different Minecraft version, use the desktop shortcut
-**Carbon Minecraft (Any Server Version)** (`play-anyversion.bat`). It asks for a
-server address, starts a local ViaProxy translator from `bridge\ViaProxy.jar`,
-and auto-connects the game. Online-mode servers additionally require a Microsoft
-account to be added once with `setup-bridge-account.bat`; see `CROSS_VERSION.md`.
-
-This launches singleplayer with:
-
-- username `CarbonPlayer` (offline; no Microsoft account)
-- 4 GB heap
-- 854x480 window
-- Prism Launcher's existing assets (`%APPDATA%\PrismLauncher\assets`, index `17`)
-
-## Re-preparing the game
-
-If you change Carbon or target a different Minecraft version:
+Outputs:
 
 ```
-cd C:\Users\User\carbon
-prepare.bat
+build/windows-dist/Carbon/                  extracted launcher
+build/windows-dist/Carbon/Carbon.exe        Windows GUI executable
+build/windows-dist/Carbon-windows-x64.zip   public distribution
 ```
 
-`prepare.ps1` calls `tools/prepare_game.py --version 1.21.1 --os windows`,
-which downloads the official client/server jars, Mojang mappings, and
-Windows libraries, then remaps a named jar into `game\1.21.1-named.jar`.
+Downloads are cached under `.tools/windows-dist-cache` and `.tools/launch4j`,
+so later builds are offline apart from Gradle dependency checks.
 
-## Notes
+## Install on Windows
 
-- Remote launches over SSH/Task Scheduler run in a non-interactive window
-  station, so the game may start without a visible window. Always launch via
-  the desktop shortcut from your own logged-in session.
-- The main PC previously had only Java 8; Carbon ships its own JDK 21, so no
-  system Java changes were made.
-- Fabric API / NeoForge FML API emulation is not implemented yet. Carbon can
-  parse Fabric and NeoForge metadata and invoke their entrypoints, but most
-  real-world mods that depend on those APIs will not work yet.
-- To add a mod, drop it in `C:\Users\User\carbon\game\mods`.
+1. Extract `Carbon-windows-x64.zip` anywhere (for example
+   `C:\Users\<you>\Carbon`). The folder is portable; do not move `Carbon.exe`
+   away from `lib\`, `jre\` and `tools\`.
+2. Double-click **Carbon.exe**. Optionally right-click `install.ps1` and choose
+   *Run with PowerShell* to add a Desktop shortcut.
+3. Choose a Minecraft version and press **PLAY**. On first play Carbon downloads
+   the official Mojang client/server jars, libraries, assets and mappings, then
+   remaps the game once. About 200 MB is cached in
+   `%LOCALAPPDATA%\Carbon\game` (or the folder set in **Settings**).
+
+The launcher downloads Minecraft files from Mojang, so the first play needs an
+internet connection. Later launches are local. The JRE is bundled, so Windows
+does not need a Java installation.
+
+Because this build is not code-signed, Windows SmartScreen may warn on the
+first run. Only run the executable if it came from the official Carbon release.
+
+## Account and settings
+
+Use **Sign in with Microsoft** in the launcher for skins and real multiplayer.
+The device-code flow prints a URL and code; the resulting session is cached in
+`%USERPROFILE%\.carbon\session.json` and reused automatically. The Play button
+starts the game with that account; without a saved session the launcher starts
+the sign-in flow itself.
+
+**Settings** controls the install/cache directory, heap size (default 4 GB) and
+game window size (default 1000x600).
+
+## Mods
+
+- The launcher's **Mods** tab can add, enable/disable, remove and refresh mod
+  JARs in the installation's `mods` folder.
+- In game, press **H** or click **Fiber** on the title screen for the live
+  **Modules** and **Mod store** screens. Install, update, toggle and remove
+  mods without restarting the client.
+- Dependencies are installed automatically from Modrinth, and cross-version
+  servers are routed through a local ViaProxy bridge started by Carbon.
+- There is no in-game **Server sync** tab. Server-driven mod lists remain a
+  command-line feature (`--sync-server`) for host operators.
+
+## Compatibility notes
+
+- Fabric live injection uses isolated module classloaders and replays loader
+  entrypoints/lifecycle. Full Fabric API, mixin and intermediary-name parity is
+  not available; unsupported mods are reported instead of silently failing.
+- NeoForge mod joins use a minimal FML handshake emulation, not full FML parity.
+- Advanced command-line entry points still work: invoke `Carbon.exe` with
+  explicit options (for example `--version`, `--game-jar`, `--classpath-file`,
+  `--mods`, `--login`, `--bridge-server`, `--sync-server`, then `--` and the
+  Minecraft arguments). Passing any options keeps the headless boot path; see
+  `docs/FIBER.md` and `docs/CROSS_VERSION.md`.
+
+## Legacy main-PC layout
+
+Earlier manual deployments used `C:\Users\User\carbon\` with `play.bat`,
+`prepare.ps1` and a portable JDK. Those scripts are superseded by Carbon.exe;
+the in-game **Mods**/**Mod store** screens and the saved Microsoft session are
+unchanged. Mods from the old `game\mods` folder can be copied into the new
+installation's `mods` folder.

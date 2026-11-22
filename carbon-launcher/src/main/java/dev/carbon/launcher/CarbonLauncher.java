@@ -23,7 +23,9 @@ import dev.carbon.fiber.FiberModule;
 import dev.carbon.version.VersionContribution;
 import dev.carbon.version.VersionProfile;
 import dev.carbon.version.VersionRegistry;
+import dev.carbon.launcher.ui.LauncherApp;
 
+import java.awt.GraphicsEnvironment;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -33,6 +35,12 @@ import java.util.List;
 /** Carbon's entry point. Boots the loader, modules and then the game. */
 public final class CarbonLauncher {
     public static void main(String[] args) throws Exception {
+        // No arguments means "open the desktop launcher". Every CLI/script entry
+        // point passes explicit options and keeps the headless boot path.
+        if (args.length == 0 && !GraphicsEnvironment.isHeadless()) {
+            LauncherApp.main(args);
+            return;
+        }
         Options options = Options.parse(args);
         CarbonLogger logger = CarbonLogger.of("Launcher");
 

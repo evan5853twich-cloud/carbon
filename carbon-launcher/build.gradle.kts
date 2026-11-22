@@ -7,6 +7,7 @@ dependencies {
     implementation(project(":carbon-core"))
     implementation(project(":carbon-fiber"))
     implementation(project(":carbon-auth"))
+    implementation(project(":minecraft-installer"))
     implementation(project(":carbon-ingame"))
     implementation(project(":carbon-compat-fabric"))
     implementation(project(":carbon-compat-neoforge"))
