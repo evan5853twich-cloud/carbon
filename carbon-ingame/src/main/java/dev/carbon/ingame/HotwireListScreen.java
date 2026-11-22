@@ -34,14 +34,16 @@ public final class HotwireListScreen extends Screen {
     private ServerModProbe.ServerInfo serverInfo;
     private HotwireStore.Plan plan;
     private boolean busy;
+    private List<HotwireStore.StoreItem> storeResults = List.of();
 
     public HotwireListScreen() {
-        this(0, 0, "", "localhost", "25565", "Ready", List.of(), null, null, false);
+        this(0, 0, "", "localhost", "25565", "Ready", List.of(), null, null, false, List.of());
     }
 
     private HotwireListScreen(int tab, int page, String query, String host, String port,
                               String status, List<String> detail, ServerModProbe.ServerInfo serverInfo,
-                              HotwireStore.Plan plan, boolean busy) {
+                              HotwireStore.Plan plan, boolean busy,
+                              List<HotwireStore.StoreItem> storeResults) {
         super(Component.literal("Hotwire"));
         this.tab = tab;
         this.page = page;
@@ -53,6 +55,7 @@ public final class HotwireListScreen extends Screen {
         this.serverInfo = serverInfo;
         this.plan = plan;
         this.busy = busy;
+        this.storeResults = storeResults == null ? List.of() : List.copyOf(storeResults);
         engine = HotwireService.get();
     }
 
@@ -65,7 +68,9 @@ public final class HotwireListScreen extends Screen {
     protected void init() {
         super.init();
         int left = this.width / 2 - 150;
-        int top = 46;
+        // Tabs occupy y=14..34; inputs y=40..60; list rows start below both so
+        // text fields never steal clicks from the tab buttons.
+        int top = 70;
 
         this.addRenderableWidget(tabButton("Modules", 0, left, 14));
         this.addRenderableWidget(tabButton("Mod store", 1, left + 102, 14));
@@ -84,7 +89,7 @@ public final class HotwireListScreen extends Screen {
 
     private Button tabButton(String label, int target, int x, int y) {
         Button button = Button.builder(Component.literal((tab == target ? "[ " : "  ") + label + (tab == target ? " ]" : "  ")),
-                        pressed -> reopen(target, 0, query, status, detail, serverInfo, plan))
+                        pressed -> reopen(target, 0, query, status, detail, serverInfo, plan, storeResults))
                 .pos(x, y).size(100, 20).build();
         return button;
     }
@@ -106,26 +111,18 @@ public final class HotwireListScreen extends Screen {
     }
 
     private void buildStore(int left, int top) {
-        EditBox search = new EditBox(this.font, left, 12, 210, 20, Component.literal("Search Modrinth"));
+        EditBox search = new EditBox(this.font, left, 40, 210, 20, Component.literal("Search Modrinth"));
         search.setValue(query);
         search.setResponder(value -> query = value);
         search.setMaxLength(120);
         this.addRenderableWidget(search);
         this.addRenderableWidget(Button.builder(Component.literal("Search"),
-                        pressed -> async(() -> {
-                            if (engine == null) return "Hotwire engine unavailable";
-                            List<HotwireStore.StoreItem> found = engine.storeSearch(query.isBlank() ? "mod" : query);
-                            List<String> lines = new ArrayList<>();
-                            for (int i = 0; i < Math.min(found.size(), ROWS); i++) {
-                                HotwireStore.StoreItem item = found.get(i);
-                                lines.add(item.projectId() + " | " + item.title() + " | " + item.versionName()
-                                        + (item.installed() ? " | INSTALLED" : ""));
-                            }
-                            return found.size() + " result(s) for '" + query + "'";
-                        }, foundLines()))
-                .pos(left + 216, 12).size(84, 20).build());
+                        pressed -> asyncSearch())
+                .pos(left + 216, 40).size(84, 20).build());
 
-        List<HotwireStore.StoreItem> results = engine == null ? List.of() : safeStoreSearch(query);
+        // Results are cached in screen state. Querying Modrinth in init() used
+        // to block the render thread every time a tab was switched.
+        List<HotwireStore.StoreItem> results = storeResults;
         int start = page * ROWS;
         for (int i = 0; i < ROWS && start + i < results.size(); i++) {
             HotwireStore.StoreItem item = results.get(start + i);
@@ -147,17 +144,17 @@ public final class HotwireListScreen extends Screen {
     }
 
     private void buildServer(int left, int top) {
-        EditBox hostBox = new EditBox(this.font, left, 12, 180, 20, Component.literal("Server host"));
+        EditBox hostBox = new EditBox(this.font, left, 40, 180, 20, Component.literal("Server host"));
         hostBox.setValue(host);
         hostBox.setResponder(value -> host = value);
         this.addRenderableWidget(hostBox);
-        EditBox portBox = new EditBox(this.font, left + 186, 12, 60, 20, Component.literal("Port"));
+        EditBox portBox = new EditBox(this.font, left + 186, 40, 60, 20, Component.literal("Port"));
         portBox.setValue(port);
         portBox.setResponder(value -> port = value);
         this.addRenderableWidget(portBox);
         this.addRenderableWidget(Button.builder(Component.literal("Check"),
                         pressed -> async(this::probeServer, detail))
-                .pos(left + 252, 12).size(48, 20).build());
+                .pos(left + 252, 40).size(48, 20).build());
 
         if (serverInfo != null) {
             detail.add("Server: " + serverInfo.summary());
@@ -172,28 +169,47 @@ public final class HotwireListScreen extends Screen {
         }
     }
 
-    private List<String> foundLines() {
-        return detail;
-    }
-
-    private List<HotwireStore.StoreItem> safeStoreSearch(String text) {
-        try {
-            return engine.storeSearch(text.isBlank() ? "mod" : text);
-        } catch (Exception e) {
-            return List.of();
-        }
+    /** Searches Modrinth off-thread and caches results for later tab switches. */
+    private void asyncSearch() {
+        if (busy || this.minecraft == null) return;
+        net.minecraft.client.Minecraft client = this.minecraft;
+        String term = query;
+        reopen(tab, page, query, host, port, "Searching Modrinth...", detail,
+                serverInfo, plan, true, storeResults);
+        Thread thread = new Thread(() -> {
+            List<HotwireStore.StoreItem> found = List.of();
+            String message;
+            try {
+                found = engine == null ? List.of() : engine.storeSearch(term.isBlank() ? "mod" : term);
+                message = found.size() + " result(s) for '" + term + "'";
+            } catch (Exception e) {
+                LOG.warn("Hotwire store search failed: " + e.getMessage());
+                message = "Search failed: " + e.getMessage();
+            }
+            List<HotwireStore.StoreItem> finalResults = found;
+            String finalMessage = message;
+            client.execute(() -> {
+                List<String> updated = new ArrayList<>(detail);
+                updated.add(0, finalMessage);
+                while (updated.size() > 7) updated.remove(updated.size() - 1);
+                reopen(tab, page, query, host, port, finalMessage, updated,
+                        serverInfo, plan, false, finalResults);
+            });
+        }, "hotwire-ui-search");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private void pager(int left, int total) {
         int pages = Math.max(1, (total + ROWS - 1) / ROWS);
         this.addRenderableWidget(Button.builder(Component.literal("<"),
-                        pressed -> reopen(tab, Math.max(0, page - 1), query, status, detail, serverInfo, plan))
+                        pressed -> reopen(tab, Math.max(0, page - 1), query, status, detail, serverInfo, plan, storeResults))
                 .pos(left, this.height - 50).size(30, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal((page + 1) + "/" + pages),
                         pressed -> {})
                 .pos(left + 34, this.height - 50).size(60, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal(">"),
-                        pressed -> reopen(tab, Math.min(pages - 1, page + 1), query, status, detail, serverInfo, plan))
+                        pressed -> reopen(tab, Math.min(pages - 1, page + 1), query, status, detail, serverInfo, plan, storeResults))
                 .pos(left + 98, this.height - 50).size(30, 20).build());
     }
 
@@ -207,7 +223,8 @@ public final class HotwireListScreen extends Screen {
     /** Runs blocking Modrinth/network work off the render thread. */
     private void async(java.util.function.Supplier<String> operation, List<String> lines) {
         if (busy || this.minecraft == null) return;
-        reopen(tab, page, query, host, port, "Working...", lines, serverInfo, plan, true);
+        net.minecraft.client.Minecraft client = this.minecraft;
+        reopen(tab, page, query, host, port, "Working...", lines, serverInfo, plan, true, storeResults);
         Thread thread = new Thread(() -> {
             String message;
             try {
@@ -217,11 +234,12 @@ public final class HotwireListScreen extends Screen {
                 message = "Failed: " + e.getMessage();
             }
             String finalMessage = message;
-            this.minecraft.execute(() -> {
+            client.execute(() -> {
                 List<String> updated = new ArrayList<>(lines);
                 if (!finalMessage.isBlank()) updated.add(0, finalMessage);
                 while (updated.size() > 7) updated.remove(updated.size() - 1);
-                reopen(tab, page, query, host, port, finalMessage, updated, serverInfo, plan, false);
+                reopen(tab, page, query, host, port, finalMessage, updated,
+                        serverInfo, plan, false, storeResults);
             });
         }, "hotwire-ui-action");
         thread.setDaemon(true);
@@ -241,16 +259,18 @@ public final class HotwireListScreen extends Screen {
     }
 
     private void reopen(int newTab, int newPage, String newQuery, String newStatus,
-                        List<String> lines, ServerModProbe.ServerInfo info, HotwireStore.Plan newPlan) {
-        reopen(newTab, newPage, newQuery, host, port, newStatus, lines, info, newPlan, false);
+                        List<String> lines, ServerModProbe.ServerInfo info, HotwireStore.Plan newPlan,
+                        List<HotwireStore.StoreItem> results) {
+        reopen(newTab, newPage, newQuery, host, port, newStatus, lines, info, newPlan, false, results);
     }
 
     private void reopen(int newTab, int newPage, String newQuery, String newHost, String newPort,
                         String newStatus, List<String> lines, ServerModProbe.ServerInfo info,
-                        HotwireStore.Plan newPlan, boolean isBusy) {
+                        HotwireStore.Plan newPlan, boolean isBusy,
+                        List<HotwireStore.StoreItem> results) {
         if (this.minecraft == null) return;
         this.minecraft.setScreen(new HotwireListScreen(newTab, newPage, newQuery, newHost, newPort,
-                newStatus, lines, info, newPlan, isBusy));
+                newStatus, lines, info, newPlan, isBusy, results));
     }
 
     @Override
@@ -258,7 +278,7 @@ public final class HotwireListScreen extends Screen {
         this.renderBackground(graphics, mouseX, mouseY, delta);
         graphics.drawCenteredString(this.font, "Hotwire — modules, store and server sync",
                 this.width / 2, 6, 0xFFFFFF);
-        int y = this.height - 72;
+        int y = this.height - 140;
         graphics.drawString(this.font, status, this.width / 2 - 150, y, 0xFFFF00);
         for (int i = 0; i < detail.size() && i < 5; i++) {
             String line = detail.get(i);
