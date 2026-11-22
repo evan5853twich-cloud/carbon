@@ -55,6 +55,30 @@ public final class ModrinthClient {
         }
     }
 
+    /** Fetches a project by slug or id; useful for resolving a server's mod id. */
+    public ModrinthModels.Project project(String projectId) {
+        try {
+            JsonObject item = get(BASE + "/project/" + encodePath(projectId)).getAsJsonObject();
+            return new ModrinthModels.Project(str(item, "slug"), str(item, "title"),
+                    str(item, "description"), str(item, "id"),
+                    str(item, "project_type"),
+                    item.has("downloads") ? item.get("downloads").getAsInt() : 0);
+        } catch (Exception e) {
+            throw new IllegalStateException("Modrinth project lookup failed for " + projectId, e);
+        }
+    }
+
+    /** Returns versions compatible with a game version and (when set) a loader. */
+    public List<ModrinthModels.Version> versions(String projectId, String gameVersion, String loader) {
+        List<ModrinthModels.Version> all = versions(projectId, gameVersion);
+        if (loader == null || loader.isBlank()) return all;
+        return all.stream()
+                .filter(version -> version.loaders().stream()
+                        .anyMatch(candidate -> candidate.equalsIgnoreCase(loader)
+                                || candidate.equalsIgnoreCase("modloader")))
+                .toList();
+    }
+
     public List<ModrinthModels.Version> versions(String projectId, String gameVersion) {
         String url = BASE + "/project/" + encodePath(projectId)
                 + "/version?game_versions=" + encode("[\"" + gameVersion + "\"]");
@@ -68,7 +92,8 @@ public final class ModrinthClient {
                     for (var fileElement : item.getAsJsonArray("files")) {
                         JsonObject file = fileElement.getAsJsonObject();
                         files.add(new ModrinthModels.File(str(file, "filename"), str(file, "url"),
-                                file.has("size") ? file.get("size").getAsLong() : 0));
+                                file.has("size") ? file.get("size").getAsLong() : 0,
+                                str(file, "sha1")));
                     }
                 }
                 result.add(new ModrinthModels.Version(
@@ -89,11 +114,20 @@ public final class ModrinthClient {
     }
 
     public Path download(ModrinthModels.File file, Path directory) throws IOException, InterruptedException {
+        return download(file, directory, true);
+    }
+
+    /**
+     * Downloads to a temporary file and atomically moves it into place. SHA-1 is
+     * verified when Modrinth supplies it, so a truncated or tampered download
+     * never reaches the mods directory.
+     */
+    public Path download(ModrinthModels.File file, Path directory, boolean verify)
+            throws IOException, InterruptedException {
         if (file.url() == null || file.url().isBlank()) {
             throw new IOException("Version has no downloadable file");
         }
         Files.createDirectories(directory);
-        Path target = directory.resolve(safeName(file.filename()));
         HttpRequest request = HttpRequest.newBuilder(URI.create(file.url()))
                 .header("User-Agent", USER_AGENT)
                 .GET()
@@ -102,8 +136,30 @@ public final class ModrinthClient {
         if (response.statusCode() / 100 != 2) {
             throw new IOException("Download failed with HTTP " + response.statusCode());
         }
-        Files.write(target, response.body());
+        if (verify && file.sha1() != null && !file.sha1().isBlank()
+                && !sha1(response.body()).equalsIgnoreCase(file.sha1())) {
+            throw new IOException("Checksum mismatch for " + file.filename());
+        }
+        if (file.size() > 0 && response.body().length != file.size()) {
+            throw new IOException("Size mismatch for " + file.filename());
+        }
+        Path target = directory.resolve(safeName(file.filename()));
+        Path temporary = directory.resolve(safeName(file.filename()) + ".part");
+        Files.write(temporary, response.body());
+        Files.move(temporary, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE);
         return target;
+    }
+
+    private static String sha1(byte[] bytes) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-1").digest(bytes);
+            StringBuilder builder = new StringBuilder(digest.length * 2);
+            for (byte value : digest) builder.append("%02x".formatted(value & 0xFF));
+            return builder.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private JsonElement get(String url) throws IOException, InterruptedException {

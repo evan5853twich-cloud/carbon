@@ -66,6 +66,17 @@ public final class CarbonLauncher {
         HotwireService.set(hotwire);
         manager.registerBuiltin(hotwireMetadata(), new HotwireModule());
 
+        if (options.syncServer != null) {
+            String[] target = ProtocolBridge.parseAddress(options.syncServer);
+            int port = Integer.parseInt(target[1]);
+            var info = hotwire.probeServer(target[0], port);
+            logger.info("Server probe: " + info.summary());
+            var plan = hotwire.reconcilePlan(info);
+            logger.info("Mod sync: " + plan.reason() + " (add " + plan.install().size()
+                    + ", remove " + plan.remove().size() + ")");
+            logger.info(hotwire.applyReconciliation(plan).message());
+        }
+
         manager.loadDirectory(modsDir);
         for (ModuleHandle handle : manager.resolveAll()) {
             manager.enable(handle.id());
@@ -87,7 +98,21 @@ public final class CarbonLauncher {
             return;
         }
         applyAuthentication(options, logger);
-        handoff(profile, side, gameLoader, options, logger);
+        ProtocolBridge bridge = null;
+        if (options.bridgeServer != null) {
+            String[] target = ProtocolBridge.parseAddress(options.bridgeServer);
+            int targetPort = Integer.parseInt(target[1]);
+            bridge = new ProtocolBridge(logger, options.bridgeDir, target[0], targetPort,
+                    options.bridgePort, ProtocolBridge.detectVersion(target[0], targetPort),
+                    options.bridgeAccount);
+            bridge.start();
+            replaceGameArg(options.gameArgs, "--quickPlayMultiplayer", bridge.address());
+        }
+        try {
+            handoff(profile, side, gameLoader, options, logger);
+        } finally {
+            if (bridge != null) bridge.stop();
+        }
     }
 
     private static ModuleMetadata hotwireMetadata() {
@@ -208,6 +233,11 @@ public final class CarbonLauncher {
         boolean listVersions;
         boolean login;
         Path sessionFile;
+        String bridgeServer;
+        String syncServer;
+        int bridgePort = 25568;
+        boolean bridgeAccount;
+        Path bridgeDir = Path.of("bridge");
         final List<Path> libraries = new ArrayList<>();
         final List<String> gameArgs = new ArrayList<>();
 
@@ -233,6 +263,11 @@ public final class CarbonLauncher {
                     case "--dry-run" -> options.dryRun = true;
                     case "--login" -> options.login = true;
                     case "--session-file" -> options.sessionFile = Path.of(next(args, ++i, arg));
+                    case "--bridge-server" -> options.bridgeServer = next(args, ++i, arg);
+                    case "--bridge-port" -> options.bridgePort = Integer.parseInt(next(args, ++i, arg));
+                    case "--bridge-dir" -> options.bridgeDir = Path.of(next(args, ++i, arg));
+                    case "--bridge-account" -> options.bridgeAccount = true;
+                    case "--sync-server" -> options.syncServer = next(args, ++i, arg);
                     case "--list-versions" -> options.listVersions = true;
                     case "--" -> gameArgsStarted = true;
                     default -> throw new CarbonException("Unknown option: " + arg);

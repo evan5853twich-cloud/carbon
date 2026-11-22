@@ -25,7 +25,14 @@ it prints an Azure device code — open the displayed URL and enter the code.
 The session token is cached in `C:\Users\User\carbon\session.json`.
 
 In game, press **H** on any screen or click the **Hotwire** button on the title
-screen to open the built-in live module manager.
+screen to open the built-in manager: live modules, a Modrinth store (install /
+update / uninstall) and a server mod-list checker.
+
+For a server running a different Minecraft version, use the desktop shortcut
+**Carbon Minecraft (Any Server Version)** (`play-anyversion.bat`). It asks for a
+server address, starts a local ViaProxy translator from `bridge\ViaProxy.jar`,
+and auto-connects the game. Online-mode servers additionally require a Microsoft
+account to be added once with `setup-bridge-account.bat`; see `CROSS_VERSION.md`.
 
 This launches singleplayer with:
 

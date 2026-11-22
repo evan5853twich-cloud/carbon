@@ -13,12 +13,21 @@ Hotwire is not a wiring/redstone mod. It is a **live module manager** built into
 - `addJar(path)` — validates descriptor, game-version compatibility, duplicate id and mandatory dependencies before committing.
 - `downloadAndAdd(project, version)` and `search(query)` — Modrinth API v2 client using `java.net.http`.
 - `HotwireFrontend` — UI hook; `ConsoleFrontend` is implemented and used in tests/dry runs.
-- **In-game UI** (`carbon-ingame`): a **Hotwire** button on Minecraft's title screen and an **H** keybind on any screen. Both open a live module list where hot-swappable modules can be toggled with a click. The hooks are ASM transformers so they work with the mapped game jar without fabricating a dependency on Minecraft at launcher compile time.
+- **In-game UI** (`carbon-ingame`): a **Hotwire** button on the title screen and **H** on any screen open a three-tab manager:
+  - **Modules** — live toggle/pagination for every loaded module (Fabric and NeoForge shown with their ecosystem).
+  - **Mod store** — search Modrinth, install, update and uninstall jars while the game runs.
+  - **Server sync** — status-ping a server, show its version/advertised mods, and apply an add/remove plan.
+  All network work runs off the render thread. The hooks are ASM transformers so they work with the mapped game jar without a compile-time dependency on Minecraft.
+- `HotwireStore` — persistent install index (`hotwire-installed.json`), Modrinth search/version resolution, loader preference, SHA-1 + size verification, atomic downloads, and rollback when injection fails.
+- `ModuleManager.remove(id)` — full unload for store uninstalls (shutdown, listener cleanup, classloader close, registry removal).
+- `ServerModProbe` — 1.7+ Server List Ping. Reads `version.name` and any `modinfo`/`mods`/`forgeData.mods` list a server publishes.
 
 ## Not implemented yet
 - Real class-unload verification (currently best-effort via classloader close + GC eligibility).
 - World-save/reopen flow for modules with `requiresWorldReload`.
-- Streaming downloads, checksum verification, update-all sweep, zip-based bug reports.
+- A globally authoritative server mod list: the vanilla status packet has no mod field. When a server does not publish one, Hotwire only proposes installs it can identify; it never removes local mods based on a guess.
+- Fabric API / NeoForge FML event emulation — see `COMPATIBILITY.md`. Most real mods will still fail at runtime when they call those APIs.
+- Update-all sweep and zip-based bug reports.
 
 ## Why live switching works at all
 

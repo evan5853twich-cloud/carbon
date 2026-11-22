@@ -46,10 +46,13 @@ public final class HotwireEngine {
     private final TaskQueue tasks = new TaskQueue();
     private final ModrinthClient modrinth = new ModrinthClient();
     private final List<HotwireFrontend> frontends = new ArrayList<>();
+    private final HotwireStore store;
+    private final ServerModProbe serverProbe = new ServerModProbe();
 
     public HotwireEngine(ModuleManager manager, Path modsDirectory) {
         this.manager = manager;
         this.modsDirectory = modsDirectory;
+        this.store = new HotwireStore(this, manager, modrinth, modsDirectory, gameVersion());
     }
 
     public void addFrontend(HotwireFrontend frontend) {
@@ -219,6 +222,49 @@ public final class HotwireEngine {
 
     public List<ModrinthModels.Project> search(String query) {
         return modrinth.search(query, gameVersion(), 20);
+    }
+
+    /** Built-in Modrinth store (browse, install, update, uninstall). */
+    public HotwireStore store() {
+        return store;
+    }
+
+    public List<HotwireStore.StoreItem> storeSearch(String query) {
+        return store.search(query);
+    }
+
+    public HotwireStore.Receipt install(String projectId) {
+        return finish(store.install(projectId));
+    }
+
+    public HotwireStore.Receipt uninstall(String projectId) {
+        return finish(store.uninstall(projectId));
+    }
+
+    public HotwireStore.Receipt update(String projectId) {
+        return finish(store.update(projectId));
+    }
+
+    /** Reads a server's version and any advertised mod list via status ping. */
+    public ServerModProbe.ServerInfo probeServer(String host, int port) {
+        return serverProbe.probe(host, port);
+    }
+
+    /** Plans client/server mod reconciliation; removals only for authoritative lists. */
+    public HotwireStore.Plan reconcilePlan(ServerModProbe.ServerInfo info) {
+        return store.plan(info);
+    }
+
+    public HotwireStore.Receipt applyReconciliation(HotwireStore.Plan plan) {
+        return finish(store.apply(plan));
+    }
+
+    private HotwireStore.Receipt finish(HotwireStore.Receipt receipt) {
+        for (HotwireFrontend frontend : frontends) {
+            frontend.notify(receipt.message());
+            frontend.onStateChanged(this);
+        }
+        return receipt;
     }
 
     private List<String> collectEnabledDependents(String id) {

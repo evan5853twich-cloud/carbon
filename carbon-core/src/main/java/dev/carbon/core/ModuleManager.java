@@ -206,6 +206,29 @@ public final class ModuleManager {
         logger.info("Disabled " + id);
     }
 
+    /**
+     * Fully removes a module from the registry, shutting it down and closing its
+     * classloader first. Used by Hotwire's store when uninstalling a jar at
+     * runtime; unlike {@link #disable(String)} no disabled handle is retained.
+     */
+    public void remove(String id) {
+        ModuleHandle handle = handles.get(id);
+        if (handle == null) return;
+        if (handle.isEnabled()) disable(id);
+        handle = handles.get(id);
+        if (handle == null) return;
+        if (handle.source().isPresent()) {
+            try {
+                handle.classLoader().close();
+            } catch (IOException e) {
+                logger.error("Could not close classloader for " + id, e);
+            }
+        }
+        handles.remove(id);
+        eventBus.unregisterAll(handle.instance());
+        logger.info("Removed " + id);
+    }
+
     public void reload(String id) {
         disable(id);
         enable(id);
