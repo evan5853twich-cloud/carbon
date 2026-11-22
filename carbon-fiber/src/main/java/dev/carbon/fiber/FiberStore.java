@@ -13,9 +13,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The built-in Modrinth store: browse, install, update and uninstall mods while
@@ -76,13 +78,35 @@ public final class FiberStore {
         return items;
     }
 
-    /** Downloads and live-injects a project. Rolls back the jar if injection fails. */
+    /** Downloads and live-injects a project, including its required libraries. */
     public synchronized Receipt install(String projectId) {
+        return install(projectId, new LinkedHashSet<>());
+    }
+
+    private Receipt install(String projectId, Set<String> visiting) {
+        if (!visiting.add(projectId)) {
+            return new Receipt("Dependency loop while installing " + projectId, false);
+        }
         try {
             List<ModrinthModels.Version> versions = modrinth.versions(projectId, gameVersion, null);
             if (versions.isEmpty()) return new Receipt("No version of " + projectId + " for " + gameVersion, false);
             ModrinthModels.Version chosen = preferLoader(versions);
             if (chosen.files().isEmpty()) return new Receipt("Version " + chosen.name() + " has no file", false);
+
+            // Hotwire brings libraries along automatically. Modrinth versions
+            // declare required dependencies by project id; optional and embedded
+            // dependencies are deliberately left alone.
+            for (ModrinthModels.Dependency dependency : chosen.dependencies()) {
+                String dependencyId = dependency.projectId();
+                if (!"required".equalsIgnoreCase(dependency.type())
+                        || dependencyId == null || dependencyId.isBlank()
+                        || dependencyId.equalsIgnoreCase(projectId)) continue;
+                if (installed.containsKey(dependencyId)) continue;
+                Receipt result = install(dependencyId, visiting);
+                if (!result.message().startsWith("Installed")) {
+                    return new Receipt("Dependency " + dependencyId + " failed: " + result.message(), false);
+                }
+            }
 
             ModrinthModels.File file = chosen.files().get(0);
             Path jar = modrinth.download(file, modsDirectory);
@@ -100,9 +124,11 @@ public final class FiberStore {
                     chosen.versionNumber(), jar.getFileName().toString(), loader));
             save();
             return new Receipt("Installed " + (metadata == null ? projectId : metadata.name())
-                    + " " + chosen.versionNumber() + " — " + moduleId, !added.ok() || added.restartRequired());
+                    + " " + chosen.versionNumber() + " — " + moduleId, added.restartRequired());
         } catch (Exception e) {
             return new Receipt("Install failed: " + root(e), false);
+        } finally {
+            visiting.remove(projectId);
         }
     }
 

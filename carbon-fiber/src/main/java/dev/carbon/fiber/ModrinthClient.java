@@ -96,6 +96,16 @@ public final class ModrinthClient {
                                 str(file, "sha1")));
                     }
                 }
+                List<ModrinthModels.Dependency> dependencies = new ArrayList<>();
+                if (item.has("dependencies") && item.get("dependencies").isJsonArray()) {
+                    for (var dependencyElement : item.getAsJsonArray("dependencies")) {
+                        JsonObject dependency = dependencyElement.getAsJsonObject();
+                        dependencies.add(new ModrinthModels.Dependency(
+                                str(dependency, "project_id"),
+                                str(dependency, "version_id"),
+                                str(dependency, "dependency_type")));
+                    }
+                }
                 result.add(new ModrinthModels.Version(
                         str(item, "id"),
                         str(item, "project_id"),
@@ -104,7 +114,8 @@ public final class ModrinthClient {
                         str(item, "version_type"),
                         strings(item, "game_versions"),
                         strings(item, "loaders"),
-                        files
+                        files,
+                        dependencies
                 ));
             }
             return result;

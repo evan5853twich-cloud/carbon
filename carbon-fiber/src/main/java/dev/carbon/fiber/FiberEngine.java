@@ -192,7 +192,17 @@ public final class FiberEngine {
                 }
             }
             manager.loadJar(jar);
-            return enable(metadata.id());
+            Result enabled = enable(metadata.id());
+            if (!enabled.ok()) {
+                // A failed live injection must not leave a FAILED handle in the
+                // registry: the next install would report "already loaded".
+                try {
+                    manager.remove(metadata.id());
+                } catch (RuntimeException ignored) {
+                    // Keep the original enable failure as the user-visible error.
+                }
+            }
+            return enabled;
         } catch (Exception e) {
             return finish(Result.fail("Could not add " + jar.getFileName() + ": " + rootMessage(e)));
         }

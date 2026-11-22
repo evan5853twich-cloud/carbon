@@ -33,6 +33,9 @@ public final class FabricModuleWrapper implements CarbonModule {
             invoke("onInitialize");
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Could not initialize Fabric mod " + metadata.id(), e);
+        } catch (LinkageError e) {
+            throw new IllegalStateException("Cannot live-inject " + metadata.id()
+                    + " because a Fabric API class is missing: " + e.getMessage(), e);
         }
     }
 

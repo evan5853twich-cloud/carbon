@@ -29,6 +29,9 @@ public final class NeoForgeModuleWrapper implements CarbonModule {
             instance = type.getDeclaredConstructor().newInstance();
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Could not construct NeoForge mod " + metadata.id(), e);
+        } catch (LinkageError e) {
+            throw new IllegalStateException("Cannot live-inject " + metadata.id()
+                    + " because a NeoForge/FML class is missing: " + e.getMessage(), e);
         }
         invoke("onPreInit");
     }
