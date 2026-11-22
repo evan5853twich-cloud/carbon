@@ -25,9 +25,13 @@ import java.util.function.Consumer;
  * together with the profile UUID, enabling real multiplayer and skins.
  */
 public final class MicrosoftAuth {
-    /** Minecraft's first-party Azure application ID. */
-    private static final String CLIENT_ID = "00000000402b5328";
-    private static final String SCOPE = "service::user.auth.xboxlive.com::MBI_SSL";
+    /**
+     * Azure application registered for Xbox Live sign-in (the ID used by
+     * Prism Launcher). The old Mojang ID 00000000402b5328 is no longer
+     * accepted by the consumers tenant and returns AADSTS700016.
+     */
+    private static final String CLIENT_ID = "c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb";
+    private static final String SCOPE = "XboxLive.SignIn XboxLive.offline_access";
     private static final String TOKEN_URL =
             "https://login.microsoftonline.com/consumers/oauth2/v2.0/token";
     private static final String DEVICE_CODE_URL =
@@ -91,41 +95,59 @@ public final class MicrosoftAuth {
 
     /** Exchanges an Azure access token for a Minecraft session. */
     public Session authenticateXbox(String azureAccessToken) throws Exception {
+        // 1. Xbox Live user token — RPS ticket flow (device-code access tokens
+        //    are not proof-of-possession tokens, so "opt-<token>" will fail).
         JsonObject xbox = postJson("https://user.auth.xboxlive.com/user/authenticate",
                 """
                 {
                   "Properties": {
-                    "AuthMethod": "ProofOfPossession",
-                    "Id": "opt-%s",
-                    "DeviceType": "Android",
-                    "SiteName": "cm.launcher.microsoft.com",
-                    "RelyingParty": "http://auth.xboxlive.com",
-                    "TokenType": "JWT"
+                    "AuthMethod": "RPS",
+                    "SiteName": "user.auth.xboxlive.com",
+                    "RpsTicket": "d=%s"
                   },
                   "RelyingParty": "http://auth.xboxlive.com",
-                  "tokenType": "JWT"
+                  "TokenType": "JWT"
                 }
                 """.formatted(azureAccessToken), Map.of("x-xbl-contract-version", "1"));
         String xboxToken = xbox.get("Token").getAsString();
 
-        JsonObject sts = postJson("https://xsts.auth.xboxlive.com/xsts/authorize",
-                """
-                {
-                  "Properties": {
-                    "Sandbox": "RETAIL",
-                    "UserTokens": ["%s"]
-                  },
-                  "RelyingParty": "MINecraft",
-                  "tokenType": "JWT"
-                }
-                """.formatted(xboxToken), Map.of("x-xbl-contract-version", "1"));
-        String xstsToken = sts.get("Token").getAsString();
-        String xuid = sts.getAsJsonObject("DisplayClaims")
-                .getAsJsonArray("xui").get(0).getAsJsonObject().get("xid").getAsString();
+        // 2. XSTS authorization for Minecraft's relying party.
+        JsonObject sts;
+        try {
+            sts = postJson("https://xsts.auth.xboxlive.com/xsts/authorize",
+                    """
+                    {
+                      "Properties": {
+                        "SandboxId": "RETAIL",
+                        "UserTokens": ["%s"]
+                      },
+                      "RelyingParty": "rp://api.minecraftservices.com/",
+                      "TokenType": "JWT"
+                    }
+                    """.formatted(xboxToken), Map.of("x-xbl-contract-version", "1"));
+        } catch (AuthException failure) {
+            throw new AuthException(failure.errorCode, explainXsts(failure));
+        }
 
+        String xstsToken = sts.get("Token").getAsString();
+        var claims = sts.getAsJsonObject("DisplayClaims")
+                .getAsJsonArray("xui").get(0).getAsJsonObject();
+        // "uhs" is the user hash required by the XBL3.0 identity token.
+        String userHash = claims.has("uhs")
+                ? claims.get("uhs").getAsString() : claims.get("xid").getAsString();
+        String xuid = claims.has("xid") ? claims.get("xid").getAsString() : userHash;
+
+        // 3. Minecraft access token.
         JsonObject minecraft = postJson(
                 "https://api.minecraftservices.com/authentication/login_with_xbox",
-                "{\"identityToken\":\"XBL3.0 x=" + xuid + ";" + xstsToken + "\"}", Map.of());
+                """
+                {"identityToken":"XBL3.0 x=%s;%s"}
+                """.formatted(userHash, xstsToken), Map.of());
+        if (!minecraft.has("access_token")) {
+            throw new AuthException("azure_app_not_permitted",
+                    "The Azure app is not permitted to use the Minecraft API: "
+                            + minecraft);
+        }
         String accessToken = minecraft.get("access_token").getAsString();
 
         HttpRequest profileRequest = HttpRequest.newBuilder(
@@ -135,12 +157,30 @@ public final class MicrosoftAuth {
         JsonObject profile = gson.fromJson(
                 http.send(profileRequest, HttpResponse.BodyHandlers.ofString()).body(),
                 JsonObject.class);
-        if (!profile.has("id")) {
+        if (profile == null || !profile.has("id")) {
             throw new AuthException("no_profile",
                     "This Microsoft account does not own Minecraft Java Edition");
         }
         return new Session(profile.get("name").getAsString(),
                 profile.get("id").getAsString(), accessToken, xuid);
+    }
+
+    /** Turns numeric XSTS XErr codes into actionable messages. */
+    private static String explainXsts(AuthException failure) {
+        String raw = failure.getMessage() == null ? "" : failure.getMessage();
+        return switch (failure.errorCode) {
+            case "2148916233" -> "This Microsoft account has no Xbox Live profile. "
+                    + "Buy Minecraft Java Edition first.";
+            case "2148916235" -> "Xbox Live is not available in this country.";
+            case "2148916238" -> "This account is underaged and not linked to a family. "
+                    + "Set up the account at account.microsoft.com/family.";
+            case "2148916236" -> "This account requires proof of age at login.live.com.";
+            case "2148916237" -> "This account has reached its Xbox playtime limit.";
+            case "2148916227" -> "This account is banned by Xbox.";
+            case "2148916229" -> "A guardian has not granted permission to play online.";
+            case "2148916234" -> "Accept the Xbox Terms of Service at xbox.com first.";
+            default -> raw;
+        };
     }
 
     /** Persists a session so users don't have to log in every launch. */
@@ -176,6 +216,7 @@ public final class MicrosoftAuth {
     private JsonObject postForm(String url, Map<String, String> fields) throws Exception {
         Map<String, String> headers = new LinkedHashMap<>();
         headers.put("Content-Type", "application/x-www-form-urlencoded");
+        headers.put("Accept", "application/json");
         return post(url, encodeForm(fields), headers);
     }
 
@@ -201,7 +242,8 @@ public final class MicrosoftAuth {
             json = new JsonObject();
         }
         if (response.statusCode() >= 400) {
-            String error = json.has("error") ? json.get("error").getAsString()
+            String error = json.has("XErr") ? json.get("XErr").getAsString()
+                    : json.has("error") ? json.get("error").getAsString()
                     : "HTTP " + response.statusCode();
             String description = json.has("error_description")
                     ? json.get("error_description").getAsString() : response.body();
