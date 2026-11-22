@@ -33,9 +33,11 @@ public final class TransformerChain {
     }
 
     public byte[] apply(String className, byte[] bytecode, TransformContext context) {
+        String normalized = className.endsWith(".class")
+                ? className.substring(0, className.length() - ".class".length()) : className;
         byte[] current = bytecode;
         for (ClassTransformer transformer : transformers) {
-            if (!transformer.targets().contains(className)) continue;
+            if (!transformer.targets().contains(normalized)) continue;
             try {
                 current = transformer.transform(current, context);
             } catch (Throwable failure) {

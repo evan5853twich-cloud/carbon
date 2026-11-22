@@ -21,11 +21,12 @@ from pathlib import Path
 MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 
 
-def download(url: str, target: Path) -> None:
+def download(url: str, target: Path, quiet: bool = False) -> None:
     if target.exists() and target.stat().st_size > 0:
         return
     target.parent.mkdir(parents=True, exist_ok=True)
-    print(f"  downloading {target.name}")
+    if not quiet:
+        print(f"  downloading {target.name}")
     with urllib.request.urlopen(url, timeout=120) as response, target.open("wb") as out:
         shutil.copyfileobj(response, out)
 
@@ -130,7 +131,7 @@ def main() -> int:
     mappings_dir = game / "mappings"
     mappings_dir.mkdir(exist_ok=True)
 
-    print(f"[1/5] Mojang metadata for {args.version}")
+    print(f"[1/6] Mojang metadata for {args.version}")
     manifest_path = game / "version_manifest.json"
     download(MANIFEST, manifest_path)
     version_url = next(v["url"] for v in json.loads(manifest_path.read_text())["versions"]
@@ -139,13 +140,13 @@ def main() -> int:
     download(version_url, version_json_path)
     version = json.loads(version_json_path.read_text())
 
-    print("[2/5] Obfuscated jars")
+    print("[2/6] Obfuscated jars")
     client_obf = game / f"{args.version}-client-obfuscated.jar"
     server_obf = game / f"{args.version}-server-obfuscated.jar"
     download(version["downloads"]["client"]["url"], client_obf)
     download(version["downloads"]["server"]["url"], server_obf)
 
-    print("[3/5] Merge and remap with Mojang official mappings")
+    print("[3/6] Merge and remap with Mojang official mappings")
     merged_obf = game / f"{args.version}-merged-obfuscated.jar"
     merge_jars(client_obf, server_obf, merged_obf)
 
@@ -165,7 +166,7 @@ def main() -> int:
     remap(args.java, Path(args.tiny_remapper), merged_obf, named,
           mojang_map, "official", "named", [])
 
-    print(f"[4/5] Libraries for {args.os}")
+    print(f"[4/6] Libraries for {args.os}")
     classpath: list[Path] = []
     for library in version.get("libraries", []):
         if not rules_allow(library.get("rules"), args.os):
@@ -186,7 +187,30 @@ def main() -> int:
 
     (game / "classpath.txt").write_text(
         "\n".join(str(path) for path in classpath) + "\n")
-    print(f"[5/5] Done. Named jar: {named}")
+
+    print("[5/6] Asset objects")
+    asset_index_id = version["assetIndex"]["id"]
+    assets_dir = game / "assets"
+    indexes_dir = assets_dir / "indexes"
+    objects_dir = assets_dir / "objects"
+    index_path = indexes_dir / f"{asset_index_id}.json"
+    download(version["assetIndex"]["url"], index_path)
+    objects = json.loads(index_path.read_text())["objects"]
+    missing = 0
+    for name, info in objects.items():
+        hash_value = info["hash"]
+        target = objects_dir / hash_value[:2] / hash_value
+        if target.exists() and target.stat().st_size == info["size"]:
+            continue
+        url = f"https://resources.download.minecraft.net/{hash_value[:2]}/{hash_value}"
+        try:
+            download(url, target, quiet=True)
+            missing += 1
+        except Exception as exc:
+            print(f"  warning: failed to download {name}: {exc}")
+    print(f"  {len(objects)} assets verified, {missing} downloaded")
+
+    print(f"[6/6] Done. Named jar: {named}")
     print(f"        Libraries: {len(classpath)} jars listed in {game / 'classpath.txt'}")
     print(f"        Launch with: --game-jar {named}")
     return 0

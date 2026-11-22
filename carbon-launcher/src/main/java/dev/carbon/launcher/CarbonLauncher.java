@@ -4,6 +4,7 @@ import dev.carbon.api.CarbonEnvironment;
 import dev.carbon.api.CarbonLogger;
 import dev.carbon.api.LifecyclePhase;
 import dev.carbon.api.ModuleMetadata;
+import dev.carbon.auth.MicrosoftAuth;
 import dev.carbon.compat.fabric.FabricModAdapter;
 import dev.carbon.compat.neoforge.NeoForgeModAdapter;
 import dev.carbon.core.CarbonException;
@@ -11,6 +12,9 @@ import dev.carbon.core.ModuleHandle;
 import dev.carbon.core.ModuleManager;
 import dev.carbon.core.transform.GameClassLoader;
 import dev.carbon.core.transform.TransformerChain;
+import dev.carbon.ingame.HotwireKeyHook;
+import dev.carbon.ingame.HotwireScreenHook;
+import dev.carbon.ingame.HotwireService;
 import dev.carbon.hotwire.HotwireEngine;
 import dev.carbon.hotwire.HotwireModule;
 import dev.carbon.version.VersionContribution;
@@ -46,7 +50,7 @@ public final class CarbonLauncher {
         GameClassLoader gameLoader = null;
         ClassLoader parent = CarbonLauncher.class.getClassLoader();
         if (!options.dryRun && options.gameJar != null) {
-            gameLoader = buildGameClassLoader(profile, options, logger);
+            gameLoader = buildGameClassLoader(profile, options, logger, side);
             parent = gameLoader;
         }
 
@@ -59,6 +63,7 @@ public final class CarbonLauncher {
 
         HotwireEngine hotwire = new HotwireEngine(manager, modsDir);
         manager.runtime().publish(HotwireEngine.class, hotwire);
+        HotwireService.set(hotwire);
         manager.registerBuiltin(hotwireMetadata(), new HotwireModule());
 
         manager.loadDirectory(modsDir);
@@ -81,6 +86,7 @@ public final class CarbonLauncher {
             if (options.gameJar == null) logger.info("No --game-jar given; stopping after loader boot (dry run)");
             return;
         }
+        applyAuthentication(options, logger);
         handoff(profile, side, gameLoader, options, logger);
     }
 
@@ -96,9 +102,30 @@ public final class CarbonLauncher {
                 .build();
     }
 
+    /** Returns the jar (or classes root) that contains a resource, without loading its classes. */
+    private static URL codeSourceFromResource(String resource) throws Exception {
+        URL url = CarbonLauncher.class.getClassLoader().getResource(resource);
+        if (url == null) return null;
+        if ("jar".equals(url.getProtocol())) {
+            return ((java.net.JarURLConnection) url.openConnection()).getJarFileURL();
+        }
+        String external = url.toExternalForm();
+        String suffix = "/" + resource;
+        if (external.endsWith(suffix)) {
+            return java.net.URI.create(external.substring(0, external.length() - suffix.length())).toURL();
+        }
+        return url;
+    }
+
     private static GameClassLoader buildGameClassLoader(VersionProfile profile, Options options,
-                                                        CarbonLogger logger) throws Exception {
+                                                        CarbonLogger logger, CarbonEnvironment side) throws Exception {
         List<URL> urls = new ArrayList<>();
+        // Carbon classes that reference game types must be defined by the game loader.
+        // Locate the ingame jar by resource URL — a .class literal would force the
+        // parent loader to resolve Screen before the game jar is on any classpath.
+        URL ingameLocation = codeSourceFromResource(
+                "dev/carbon/ingame/HotwireListScreen.class");
+        if (ingameLocation != null) urls.add(ingameLocation);
         urls.add(options.gameJar.toUri().toURL());
         for (Path library : options.libraries) urls.add(library.toUri().toURL());
         if (options.classpathFile != null) {
@@ -110,9 +137,53 @@ public final class CarbonLauncher {
         VersionContribution contribution = VersionRegistry.contribution(profile.id()).orElseThrow();
         TransformerChain chain = new TransformerChain(logger);
         chain.addAll(contribution.transformers());
+        if (side == CarbonEnvironment.CLIENT) {
+            chain.add(new HotwireScreenHook(logger));
+            chain.add(new HotwireKeyHook(logger));
+        }
 
         return new GameClassLoader(urls.toArray(URL[]::new),
                 CarbonLauncher.class.getClassLoader(), chain, profile.id());
+    }
+
+    /**
+     * Resolves a Microsoft account for real multiplayer. With no --login flag
+     * the game keeps its existing game arguments (offline mode still works).
+     */
+    private static void applyAuthentication(Options options, CarbonLogger logger) throws Exception {
+        if (!options.login) return;
+
+        MicrosoftAuth auth = new MicrosoftAuth();
+        Path sessionFile = options.sessionFile != null ? options.sessionFile
+                : Path.of(System.getProperty("user.home"), ".carbon", "session.json");
+        MicrosoftAuth.Session session = auth.load(sessionFile);
+
+        if (session != null && auth.valid(session)) {
+            logger.info("Using saved Microsoft account: " + session.username());
+        } else {
+            logger.info("Microsoft login required — device code flow starting");
+            session = auth.login(message -> logger.info("  " + message));
+            auth.save(session, sessionFile);
+            logger.info("Logged in as " + session.username() + "; session cached to " + sessionFile);
+        }
+
+        replaceGameArg(options.gameArgs, "--username", session.username());
+        replaceGameArg(options.gameArgs, "--uuid", session.dashedUuid());
+        replaceGameArg(options.gameArgs, "--accessToken", session.accessToken());
+        replaceGameArg(options.gameArgs, "--userType", "msa");
+        logger.info("Multiplayer authentication enabled");
+    }
+
+    private static void replaceGameArg(List<String> args, String key, String value) {
+        for (int i = 0; i < args.size(); i++) {
+            if (args.get(i).equals(key)) {
+                if (i + 1 < args.size()) args.set(i + 1, value);
+                else args.add(value);
+                return;
+            }
+        }
+        args.add(key);
+        args.add(value);
     }
 
     private static void handoff(VersionProfile profile, CarbonEnvironment side,
@@ -135,6 +206,8 @@ public final class CarbonLauncher {
         Path modsDir = Path.of("mods");
         boolean dryRun;
         boolean listVersions;
+        boolean login;
+        Path sessionFile;
         final List<Path> libraries = new ArrayList<>();
         final List<String> gameArgs = new ArrayList<>();
 
@@ -158,6 +231,8 @@ public final class CarbonLauncher {
                     case "--library" -> options.libraries.add(Path.of(next(args, ++i, arg)));
                     case "--classpath-file" -> options.classpathFile = Path.of(next(args, ++i, arg));
                     case "--dry-run" -> options.dryRun = true;
+                    case "--login" -> options.login = true;
+                    case "--session-file" -> options.sessionFile = Path.of(next(args, ++i, arg));
                     case "--list-versions" -> options.listVersions = true;
                     case "--" -> gameArgsStarted = true;
                     default -> throw new CarbonException("Unknown option: " + arg);

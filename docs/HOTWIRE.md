@@ -13,10 +13,9 @@ Hotwire is not a wiring/redstone mod. It is a **live module manager** built into
 - `addJar(path)` — validates descriptor, game-version compatibility, duplicate id and mandatory dependencies before committing.
 - `downloadAndAdd(project, version)` and `search(query)` — Modrinth API v2 client using `java.net.http`.
 - `HotwireFrontend` — UI hook; `ConsoleFrontend` is implemented and used in tests/dry runs.
+- **In-game UI** (`carbon-ingame`): a **Hotwire** button on Minecraft's title screen and an **H** keybind on any screen. Both open a live module list where hot-swappable modules can be toggled with a click. The hooks are ASM transformers so they work with the mapped game jar without fabricating a dependency on Minecraft at launcher compile time.
 
 ## Not implemented yet
-
-- The in-game screen and `H` keybind. The `HotwireFrontend` interface exists so a version-specific screen can be added without touching the engine.
 - Real class-unload verification (currently best-effort via classloader close + GC eligibility).
 - World-save/reopen flow for modules with `requiresWorldReload`.
 - Streaming downloads, checksum verification, update-all sweep, zip-based bug reports.

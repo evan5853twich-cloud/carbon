@@ -6,6 +6,8 @@ dependencies {
     implementation(project(":carbon-api"))
     implementation(project(":carbon-core"))
     implementation(project(":carbon-hotwire"))
+    implementation(project(":carbon-auth"))
+    implementation(project(":carbon-ingame"))
     implementation(project(":carbon-compat-fabric"))
     implementation(project(":carbon-compat-neoforge"))
     implementation(project(":versions:common"))

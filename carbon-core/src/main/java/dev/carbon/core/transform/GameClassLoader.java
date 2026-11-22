@@ -17,10 +17,28 @@ public final class GameClassLoader extends URLClassLoader {
         this.gameVersion = gameVersion;
     }
 
+    /**
+     * Carbon's screen class extends Minecraft's Screen, so it must be defined
+     * by this loader (not the parent) to see mapped game types.
+     */
+    @Override
+    protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+        if (name.startsWith("dev.carbon.ingame.HotwireListScreen")) {
+            synchronized (getClassLoadingLock(name)) {
+                Class<?> loaded = findLoadedClass(name);
+                if (loaded == null) loaded = findClass(name);
+                if (resolve) resolveClass(loaded);
+                return loaded;
+            }
+        }
+        return super.loadClass(name, resolve);
+    }
+
     @Override
     protected Class<?> findClass(String name) throws ClassNotFoundException {
-        String path = name.replace('.', '/') + ".class";
-        if (!chain.watchedClasses().contains(path)) {
+        String internal = name.replace('.', '/');
+        String path = internal + ".class";
+        if (!chain.watchedClasses().contains(internal)) {
             return super.findClass(name);
         }
         byte[] bytecode;
@@ -31,7 +49,7 @@ public final class GameClassLoader extends URLClassLoader {
             throw new ClassNotFoundException(name, e);
         }
 
-        byte[] transformed = chain.apply(path, bytecode, new TransformContext(path, this, gameVersion));
+        byte[] transformed = chain.apply(internal, bytecode, new TransformContext(path, this, gameVersion));
         return defineClass(name, transformed, 0, transformed.length);
     }
 }

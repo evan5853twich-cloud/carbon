@@ -17,7 +17,15 @@ C:\Users\User\carbon\
 ## Play
 
 Double-click the desktop shortcut **Carbon Minecraft 1.21.1**
-(or run `C:\Users\User\carbon\play.bat`).
+(or run `C:\Users\User\carbon\play.bat`) for offline singleplayer.
+
+For real multiplayer, skins and your own account, double-click
+**Carbon Minecraft 1.21.1 (Online)** (or run `play-online.bat`). On first use
+it prints an Azure device code — open the displayed URL and enter the code.
+The session token is cached in `C:\Users\User\carbon\session.json`.
+
+In game, press **H** on any screen or click the **Hotwire** button on the title
+screen to open the built-in live module manager.
 
 This launches singleplayer with:
 
