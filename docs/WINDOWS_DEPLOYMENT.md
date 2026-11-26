@@ -31,6 +31,40 @@ build/windows-dist/Carbon-windows-x64.zip   public distribution
 Downloads are cached under `.tools/windows-dist-cache` and `.tools/launch4j`,
 so later builds are offline apart from Gradle dependency checks.
 
+## Build the MSI installer
+
+WiX cannot emit an MSI on Linux, so this step runs on Windows. Generate the WiX
+source from the staged Linux build first:
+
+```bash
+python3 tools/generate-msi-wxs.py build/windows-dist/Carbon build/windows-dist/Carbon.wxs
+```
+
+Copy `build/windows-dist/Carbon/` and `Carbon.wxs` to the Windows machine, then
+run (with WiX 5 installed as a dotnet tool):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/build-windows-msi.ps1 `
+  -StageDir  C:\path\to\Carbon `
+  -Wxs       C:\path\to\Carbon.wxs `
+  -Output    C:\path\to\Carbon-windows-x64.msi `
+  -WixExe    C:\path\to\wix.exe `
+  -DotnetRoot C:\path\to\dotnet
+```
+
+The generated WiX source installs 64-bit, per-machine into
+`C:\Program Files\Carbon`, creates Desktop and Start Menu shortcuts, registers
+the Add/Remove Programs entry, and embeds the whole staged tree in one MSI.
+Component GUIDs are derived from relative file paths, so rebuilding does not
+change component identities.
+
+Silent install / uninstall:
+
+```powershell
+msiexec.exe /i Carbon-windows-x64.msi /qn /norestart
+msiexec.exe /x Carbon-windows-x64.msi /qn /norestart
+```
+
 ## Install on Windows
 
 1. Extract `Carbon-windows-x64.zip` anywhere (for example
@@ -88,7 +122,8 @@ game window size (default 1000x600).
 ## Legacy main-PC layout
 
 Earlier manual deployments used `C:\Users\User\carbon\` with `play.bat`,
-`prepare.ps1` and a portable JDK. Those scripts are superseded by Carbon.exe;
-the in-game **Mods**/**Mod store** screens and the saved Microsoft session are
-unchanged. Mods from the old `game\mods` folder can be copied into the new
-installation's `mods` folder.
+`prepare.ps1` and a portable JDK. Those scripts are superseded by the MSI
+install; the old folder is left untouched. Copy
+`C:\Users\User\carbon\session.json` to `%USERPROFILE%\.carbon\session.json`
+and any mods from `game\mods` into the new installation's `mods` folder.
+The saved Microsoft account is then reused automatically.
