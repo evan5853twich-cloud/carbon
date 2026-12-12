@@ -220,7 +220,10 @@ public final class FiberListScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        this.renderBackground(graphics, mouseX, mouseY, delta);
+        // Screen.renderBackground changed signature across supported versions:
+        // 1.20.1 has (GuiGraphics), 1.21.1 has (GuiGraphics, int, int, float).
+        // A plain fill works on both and avoids NoSuchMethodError on 1.20.1.
+        graphics.fill(0, 0, this.width, this.height, 0xC8100010);
         graphics.drawCenteredString(this.font, "Fiber — modules and mod store",
                 this.width / 2, 6, 0xFFFFFF);
         int y = this.height - 140;
