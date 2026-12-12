@@ -25,6 +25,14 @@ export JAVA_HOME="$PWD/.tools/jdk-21.0.13.1+2"
 ./tools/fetch-minecraft.sh 1.21.1 ./game
 ```
 
+On Windows, `carbon.bat` does the same thing and points `JAVA_HOME` at the
+bundled JDK, since this machine's default `JAVA_HOME` is a Java 8 runtime:
+
+```bat
+carbon.bat --list-versions
+carbon.bat --dry-run --version 1.21.1
+```
+
 Boot flags:
 
 | Flag | Meaning |
