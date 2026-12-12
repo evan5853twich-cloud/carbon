@@ -3,6 +3,8 @@ plugins {
 }
 
 dependencies {
+    implementation("com.formdev:flatlaf:3.8")
+
     implementation(project(":carbon-api"))
     implementation(project(":carbon-core"))
     implementation(project(":carbon-fiber"))
