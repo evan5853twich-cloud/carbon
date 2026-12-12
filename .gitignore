@@ -8,3 +8,6 @@ run/
 
 # Generated launcher logs
 carbon-launcher/logs/
+
+# Loader API jars downloaded at first launch (Fabric API, NeoForge, ...)
+carbon-launcher/carbon-apis/

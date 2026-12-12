@@ -22,16 +22,33 @@ final class Downloads {
     private Downloads() {}
 
     static byte[] get(String url) throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                .timeout(Duration.ofMinutes(5))
-                .header("User-Agent", "Carbon-Launcher/0.1")
-                .GET()
-                .build();
-        HttpResponse<byte[]> response = HTTP.send(request, HttpResponse.BodyHandlers.ofByteArray());
-        if (response.statusCode() / 100 != 2) {
-            throw new IOException("HTTP " + response.statusCode() + " for " + url);
+        // Content-addressed CDN edges occasionally answer 304 to an
+        // unconditional GET, which is meaningless to us because we keep no HTTP
+        // cache. Retry those (and 5xx/429) with caching explicitly disabled.
+        IOException last = null;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
+                    .timeout(Duration.ofMinutes(5))
+                    .header("User-Agent", "Carbon-Launcher/0.1")
+                    .GET();
+            if (attempt > 0) {
+                builder.header("Cache-Control", "no-cache, no-store, max-age=0")
+                        .header("Pragma", "no-cache");
+            }
+            HttpResponse<byte[]> response = HTTP.send(builder.build(),
+                    HttpResponse.BodyHandlers.ofByteArray());
+            int status = response.statusCode();
+            if (status / 100 == 2) {
+                return response.body();
+            }
+            if (status == 304 || status == 429 || status >= 500) {
+                last = new IOException("HTTP " + status + " for " + url);
+                Thread.sleep(250L * (attempt + 1));
+                continue;
+            }
+            throw new IOException("HTTP " + status + " for " + url);
         }
-        return response.body();
+        throw last == null ? new IOException("gave up downloading " + url) : last;
     }
 
     static String getString(String url) throws IOException, InterruptedException {
