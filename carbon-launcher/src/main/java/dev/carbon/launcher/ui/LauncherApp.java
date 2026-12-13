@@ -6,7 +6,14 @@ import dev.carbon.api.ModuleMetadata;
 import dev.carbon.auth.MicrosoftAuth;
 import dev.carbon.compat.fabric.FabricModAdapter;
 import dev.carbon.compat.neoforge.NeoForgeModAdapter;
+import dev.carbon.installer.FabricInstaller;
 import dev.carbon.installer.MinecraftInstaller;
+import dev.carbon.installer.NeoForgeInstaller;
+import dev.carbon.launcher.FabricLauncher;
+import dev.carbon.launcher.NeoForgeLauncher;
+import dev.carbon.launcher.profile.ModpackImporter;
+import dev.carbon.launcher.profile.ProfileStore;
+import dev.carbon.launcher.profile.ServerProfile;
 import dev.carbon.launcher.settings.LauncherSettings;
 import dev.carbon.version.VersionProfile;
 import dev.carbon.version.VersionRegistry;
@@ -67,6 +74,7 @@ import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -79,6 +87,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Card-based desktop launcher for Carbon, built on FlatLaf. */
 public final class LauncherApp {
@@ -125,6 +136,13 @@ public final class LauncherApp {
     private JLabel modsCount;
     private CardLayout modsViews;
     private JPanel modsDeck;
+    private DefaultListModel<ServerProfile> serverModel;
+    private JList<ServerProfile> serverList;
+    private JLabel serverCount;
+    private CardLayout serverViews;
+    private JPanel serverDeck;
+    private JButton serverPlayButton;
+    private JLabel serverDetail;
     private JTextField installDirField;
     private JSpinner memoryField;
     private JSpinner widthField;
@@ -191,6 +209,7 @@ public final class LauncherApp {
         refreshAccount();
         refreshVersions();
         refreshMods();
+        refreshServers();
         frame.setVisible(true);
     }
 
@@ -206,6 +225,7 @@ public final class LauncherApp {
         cards = new CardLayout();
         content = new JPanel(cards);
         content.setOpaque(false);
+        content.add(buildServersPanel(), "servers");
         content.add(buildPlayPanel(), "play");
         content.add(buildModsPanel(), "mods");
         content.add(buildSettingsPanel(), "settings");
@@ -225,7 +245,7 @@ public final class LauncherApp {
         frame.getRootPane().putClientProperty("JRootPane.titleBarForeground", TEXT);
         frame.getRootPane().putClientProperty("JRootPane.titleBarInactiveBackground", SIDEBAR);
         frame.getRootPane().putClientProperty("JRootPane.titleBarInactiveForeground", MUTED);
-        showCard("play");
+        showCard("servers");
     }
 
     private JPanel buildSidebar() {
@@ -239,6 +259,7 @@ public final class LauncherApp {
 
         JPanel nav = new Stack(4);
         nav.setBorder(BorderFactory.createEmptyBorder(4, 16, 0, 16));
+        nav.add(new NavButton("Servers", "servers", Glyph.SERVERS));
         nav.add(new NavButton("Play", "play", Glyph.PLAY));
         nav.add(new NavButton("Mods", "mods", Glyph.MODS));
         nav.add(new NavButton("Settings", "settings", Glyph.SETTINGS));
@@ -352,6 +373,96 @@ public final class LauncherApp {
         footer.add(right, BorderLayout.EAST);
         return footer;
     }
+    private JPanel buildServersPanel() {
+        JPanel page = new JPanel(new BorderLayout(0, 16));
+        page.setOpaque(false);
+        page.setBorder(BorderFactory.createEmptyBorder(26, 32, 16, 32));
+
+        JPanel top = new JPanel(new BorderLayout(12, 0));
+        top.setOpaque(false);
+        top.add(header("Servers", "One profile per server: own loader, own mods, own saves"), BorderLayout.CENTER);
+        JPanel topActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
+        topActions.setOpaque(false);
+        serverCount = new PillLabel();
+        topActions.add(serverCount);
+        topActions.add(button("Add server", true, this::addServerDialog));
+        top.add(topActions, BorderLayout.EAST);
+        page.add(top, BorderLayout.NORTH);
+
+        Card card = new Card(new BorderLayout());
+        card.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        serverModel = new DefaultListModel<>();
+        serverList = new JList<>(serverModel);
+        serverList.setCellRenderer(new ServerRow());
+        serverList.setFixedCellHeight(66);
+        serverList.setOpaque(false);
+        serverList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        serverList.setBackground(CARD);
+        serverList.addListSelectionListener(event -> updateServerSelection());
+        serverList.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent event) {
+                if (event.getClickCount() == 2 && serverList.getSelectedValue() != null) {
+                    startProfile(serverList.getSelectedValue());
+                }
+            }
+        });
+
+        serverViews = new CardLayout();
+        serverDeck = new JPanel(serverViews);
+        serverDeck.setOpaque(false);
+        serverDeck.add(scroll(serverList), "list");
+        serverDeck.add(buildServersEmpty(), "empty");
+        card.add(serverDeck, BorderLayout.CENTER);
+        page.add(card, BorderLayout.CENTER);
+
+        JPanel bottom = new JPanel(new BorderLayout(0, 10));
+        bottom.setOpaque(false);
+        serverDetail = new JLabel(" ");
+        serverDetail.setFont(font(Font.PLAIN, 11.5f));
+        serverDetail.setForeground(MUTED);
+        bottom.add(serverDetail, BorderLayout.NORTH);
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        actions.setOpaque(false);
+        serverPlayButton = button("Play selected", true, this::playSelectedServer);
+        serverPlayButton.setPreferredSize(new Dimension(150, 38));
+        actions.add(serverPlayButton);
+        actions.add(button("Import pack", false, this::importPackForSelected));
+        actions.add(button("Open mods", false, this::openSelectedMods));
+        actions.add(button("Remove", false, this::removeSelectedServer));
+        actions.add(button("Refresh", false, this::refreshServers));
+        bottom.add(actions, BorderLayout.CENTER);
+        page.add(bottom, BorderLayout.SOUTH);
+        return page;
+    }
+
+    private JPanel buildServersEmpty() {
+        JPanel outer = new JPanel(new java.awt.GridBagLayout());
+        outer.setOpaque(false);
+        JPanel inner = new JPanel();
+        inner.setOpaque(false);
+        inner.setLayout(new BoxLayout(inner, BoxLayout.Y_AXIS));
+
+        GlyphIcon icon = new GlyphIcon(Glyph.SERVERS, 64);
+        icon.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel title = new JLabel("No server profiles yet");
+        title.setFont(font(Font.BOLD, 14f));
+        title.setForeground(TEXT);
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel hint = new JLabel("Add a server and Carbon keeps its loader and mods separate.");
+        hint.setFont(font(Font.PLAIN, 11.5f));
+        hint.setForeground(MUTED);
+        hint.setAlignmentX(Component.CENTER_ALIGNMENT);
+        inner.add(icon);
+        inner.add(strut(14));
+        inner.add(title);
+        inner.add(strut(4));
+        inner.add(hint);
+        outer.add(inner);
+        return outer;
+    }
+
     private JPanel buildPlayPanel() {
         JPanel page = new JPanel(new BorderLayout());
         page.setOpaque(false);
@@ -730,6 +841,7 @@ public final class LauncherApp {
             nav.setNavSelected(nav.card.equals(card));
         }
         if ("mods".equals(card)) refreshMods();
+        if ("servers".equals(card)) refreshServers();
     }
 
     private void refreshVersions() {
@@ -832,48 +944,99 @@ public final class LauncherApp {
     }
 
     private void startGame() {
+        launch(null);
+    }
+
+    private void startProfile(ServerProfile profile) {
+        launch(profile);
+    }
+
+    private void launch(ServerProfile profile) {
         if (!busy.compareAndSet(false, true)) return;
         saveSettingsSilently();
         playButton.setEnabled(false);
         accountButton.setEnabled(false);
+        if (serverPlayButton != null) serverPlayButton.setEnabled(false);
         playButton.setText("LAUNCHING…");
         progressBar.setValue(0);
         markActivity("Preparing", ACCENT);
         setStatus("Checking Minecraft files…");
 
-        new SwingWorker<Void, String>() {
+        final Path installRoot = settings.installPath();
+        final String version = profile == null
+                ? versionCombo.getSelectedItem().toString() : profile.minecraftVersion;
+
+        new SwingWorker<JoinFailure, String>() {
             @Override
-            protected Void doInBackground() throws Exception {
-                String version = versionCombo.getSelectedItem().toString();
-                Path installRoot = settings.installPath();
+            protected JoinFailure doInBackground() throws Exception {
                 MinecraftInstaller installer = new MinecraftInstaller(installRoot,
                         (stage, percent) -> publish("PROGRESS|" + percent + "|" + stage));
                 MinecraftInstaller.Result game = installer.install(version);
+                ensureSession(message -> publish("STATUS|" + message));
 
-                if (session == null || !auth.valid(session)) {
-                    publish("STATUS|Microsoft sign-in required — device code follows");
-                    session = auth.login(message -> publish("STATUS|" + message));
-                    auth.save(session, settings.sessionFile());
-                    SwingUtilities.invokeLater(LauncherApp.this::refreshAccount);
+                Path log;
+                Path workDir;
+                Process process;
+                if (profile != null && profile.isNeoForge()) {
+                    publish("PROGRESS|20|Installing NeoForge " + profile.loaderVersion);
+                    NeoForgeInstaller neo = new NeoForgeInstaller(installRoot,
+                            (stage, percent) -> publish("PROGRESS|" + percent + "|" + stage));
+                    neo.install(profile.loaderVersion, profile.minecraftVersion);
+                    publish("STATUS|Launching NeoForge " + profile.loaderVersion + "…");
+                    NeoForgeLauncher.Command launch = new NeoForgeLauncher(installRoot, profile)
+                            .build(session, settings.memoryMb(),
+                                    settings.windowWidth(), settings.windowHeight());
+                    log = launch.logFile();
+                    workDir = launch.gameDir();
+                    Files.createDirectories(log.getParent());
+                    process = new ProcessBuilder(launch.command())
+                            .directory(workDir.toFile())
+                            .redirectErrorStream(true)
+                            .redirectOutput(ProcessBuilder.Redirect.appendTo(log.toFile()))
+                            .start();
+                } else if (profile != null && profile.isFabric()) {
+                    publish("PROGRESS|20|Installing Fabric " + profile.loaderVersion);
+                    FabricInstaller fabric = new FabricInstaller(installRoot,
+                            (stage, percent) -> publish("PROGRESS|" + percent + "|" + stage));
+                    fabric.install(profile.loaderVersion, profile.minecraftVersion);
+                    publish("STATUS|Launching Fabric " + profile.loaderVersion + "…");
+                    NeoForgeLauncher.Command launch = new FabricLauncher(installRoot, profile)
+                            .build(session, settings.memoryMb(),
+                                    settings.windowWidth(), settings.windowHeight());
+                    log = launch.logFile();
+                    workDir = launch.gameDir();
+                    Files.createDirectories(log.getParent());
+                    process = new ProcessBuilder(launch.command())
+                            .directory(workDir.toFile())
+                            .redirectErrorStream(true)
+                            .redirectOutput(ProcessBuilder.Redirect.appendTo(log.toFile()))
+                            .start();
+                } else {
+                    publish("STATUS|Launching Minecraft " + version + "…");
+                    List<String> command = gameCommand(game, version, profile);
+                    log = installRoot.resolve("logs").resolve(profile == null
+                            ? "minecraft-latest.log" : profile.id + "-latest.log");
+                    workDir = profile == null ? game.gameDir() : profile.gameDir(installRoot);
+                    Files.createDirectories(log.getParent());
+                    Files.createDirectories(workDir);
+                    process = new ProcessBuilder(command)
+                            .directory(workDir.toFile())
+                            .redirectErrorStream(true)
+                            .redirectOutput(ProcessBuilder.Redirect.appendTo(log.toFile()))
+                            .start();
                 }
 
-                publish("STATUS|Launching Minecraft " + version + "…");
-                List<String> command = gameCommand(game, version);
-                Path log = installRoot.resolve("logs").resolve("minecraft-latest.log");
-                Files.createDirectories(log.getParent());
-                Process process = new ProcessBuilder(command)
-                        .directory(game.gameDir().toFile())
-                        .redirectErrorStream(true)
-                        .redirectOutput(ProcessBuilder.Redirect.appendTo(log.toFile()))
-                        .start();
                 SwingUtilities.invokeLater(() -> {
                     frame.setVisible(false);
                     progressBar.setValue(100);
                 });
                 int exit = process.waitFor();
+                if (profile != null) {
+                    profile.touch();
+                    new ProfileStore(installRoot).save(profile);
+                }
                 publish("STATUS|Minecraft exited (code " + exit + "). Log: " + log);
-                SwingUtilities.invokeLater(() -> frame.setVisible(true));
-                return null;
+                return detectJoinFailure(log);
             }
 
             @Override
@@ -896,8 +1059,9 @@ public final class LauncherApp {
 
             @Override
             protected void done() {
+                JoinFailure failure = null;
                 try {
-                    get();
+                    failure = get();
                 } catch (Exception e) {
                     progressBar.setValue(0);
                     setStatus("Could not start Carbon: " + rootMessage(e));
@@ -910,12 +1074,28 @@ public final class LauncherApp {
                     accountButton.setEnabled(true);
                     markActivity("Ready", DIM);
                     frame.setVisible(true);
+                    refreshServers();
+                    if (failure != null) offerNeoForgeProfile(failure, profile);
                 }
             }
         }.execute();
     }
 
-    private List<String> gameCommand(MinecraftInstaller.Result game, String version) {
+    private MicrosoftAuth.Session ensureSession(Consumer<String> status) throws Exception {
+        if (session == null || !auth.valid(session)) {
+            status.accept("Microsoft sign-in required — device code follows");
+            session = auth.login(status);
+            auth.save(session, settings.sessionFile());
+            SwingUtilities.invokeLater(LauncherApp.this::refreshAccount);
+        }
+        return session;
+    }
+
+    private List<String> gameCommand(MinecraftInstaller.Result game, String version,
+                                     ServerProfile profile) {
+        Path installRoot = settings.installPath();
+        Path gameDir = profile == null ? game.gameDir() : profile.gameDir(installRoot);
+        Path modsDir = profile == null ? game.modsDir() : profile.modsDir(installRoot);
         List<String> command = new ArrayList<>();
         command.add(javaBinary());
         command.add("-Xmx" + settings.memoryMb() + "M");
@@ -930,7 +1110,7 @@ public final class LauncherApp {
         command.add("--classpath-file");
         command.add(game.classpathFile().toString());
         command.add("--mods");
-        command.add(game.modsDir().toString());
+        command.add(modsDir.toString());
         command.add("--api-dir");
         command.add(game.apiDir().toString());
         command.add("--bridge-dir");
@@ -944,7 +1124,7 @@ public final class LauncherApp {
         command.add("--version");
         command.add(version);
         command.add("--gameDir");
-        command.add(game.gameDir().toString());
+        command.add(gameDir.toString());
         command.add("--assetsDir");
         command.add(game.assetsDir().toString());
         command.add("--assetIndex");
@@ -957,6 +1137,10 @@ public final class LauncherApp {
         command.add("legacy");
         command.add("--versionType");
         command.add("release");
+        if (profile != null && profile.address != null && !profile.address.isBlank()) {
+            command.add("--quickPlayMultiplayer");
+            command.add(profile.address);
+        }
         command.add("--width");
         command.add(String.valueOf(settings.windowWidth()));
         command.add("--height");
@@ -1005,6 +1189,7 @@ public final class LauncherApp {
     private void saveSettings() {
         saveSettingsSilently();
         refreshMods();
+        refreshServers();
         setStatus("Settings saved.");
     }
 
@@ -1027,6 +1212,357 @@ public final class LauncherApp {
 
     private Path modsDirectory() {
         return settings.installPath().resolve("mods");
+    }
+
+    private ProfileStore profileStore() {
+        return new ProfileStore(settings.installPath());
+    }
+
+    private void refreshServers() {
+        if (serverModel == null) return;
+        String selectedId = serverList.getSelectedValue() == null
+                ? null : serverList.getSelectedValue().id;
+        List<ServerProfile> profiles = profileStore().loadAll();
+        serverModel.clear();
+        profiles.forEach(serverModel::addElement);
+        if (serverCount != null) {
+            serverCount.setText(profiles.size() == 1 ? "1 server" : profiles.size() + " servers");
+        }
+        serverViews.show(serverDeck, profiles.isEmpty() ? "empty" : "list");
+        if (profiles.isEmpty()) {
+            updateServerSelection();
+            return;
+        }
+        int index = 0;
+        if (selectedId != null) {
+            for (int i = 0; i < profiles.size(); i++) {
+                if (selectedId.equals(profiles.get(i).id)) {
+                    index = i;
+                    break;
+                }
+            }
+        }
+        serverList.setSelectedIndex(index);
+        updateServerSelection();
+    }
+
+    private void updateServerSelection() {
+        ServerProfile profile = serverList == null ? null : serverList.getSelectedValue();
+        boolean enabled = profile != null && !busy.get();
+        if (serverPlayButton != null) serverPlayButton.setEnabled(enabled);
+        if (serverDetail == null) return;
+        if (profile == null) {
+            serverDetail.setText(" ");
+            return;
+        }
+        int mods = countJars(profile.modsDir(settings.installPath()));
+        String played = profile.lastPlayedAt == null || profile.lastPlayedAt.isBlank()
+                ? "never played" : "last played " + profile.lastPlayedAt.substring(0,
+                Math.min(10, profile.lastPlayedAt.length()));
+        serverDetail.setText(profile.address + "  ·  " + profile.loaderLabel()
+                + "  ·  Minecraft " + profile.minecraftVersion + "  ·  " + mods
+                + (mods == 1 ? " mod" : " mods") + "  ·  " + played);
+    }
+
+    private static int countJars(Path directory) {
+        if (!Files.isDirectory(directory)) return 0;
+        try (var files = Files.list(directory)) {
+            return (int) files.filter(path -> path.getFileName().toString()
+                    .toLowerCase(Locale.ROOT).endsWith(".jar")).count();
+        } catch (IOException ignored) {
+            return 0;
+        }
+    }
+
+    private void playSelectedServer() {
+        ServerProfile profile = serverList.getSelectedValue();
+        if (profile == null) {
+            setStatus("Add or select a server profile first.");
+            return;
+        }
+        startProfile(profile);
+    }
+
+    private void openSelectedMods() {
+        ServerProfile profile = serverList.getSelectedValue();
+        if (profile == null) {
+            setStatus("Select a server profile first.");
+            return;
+        }
+        try {
+            Files.createDirectories(profile.modsDir(settings.installPath()));
+            openFolder(profile.modsDir(settings.installPath()));
+        } catch (IOException e) {
+            setStatus("Could not open the profile's mods folder: " + rootMessage(e));
+        }
+    }
+
+    private void removeSelectedServer() {
+        ServerProfile profile = serverList.getSelectedValue();
+        if (profile == null) {
+            setStatus("Select a server profile first.");
+            return;
+        }
+        int choice = JOptionPane.showConfirmDialog(frame,
+                "Remove \"" + profile.displayName() + "\"?\n\n"
+                        + "This deletes its mods, configs and world saves in\n"
+                        + profile.profileDir(settings.installPath()) + ".",
+                "Remove server profile", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (choice != JOptionPane.YES_OPTION) return;
+        try {
+            profileStore().delete(profile);
+            refreshServers();
+            setStatus("Removed server profile " + profile.displayName() + ".");
+        } catch (IOException e) {
+            setStatus("Could not remove profile: " + rootMessage(e));
+        }
+    }
+
+    private void selectServer(String id) {
+        if (id == null || serverModel == null) return;
+        for (int i = 0; i < serverModel.size(); i++) {
+            if (id.equals(serverModel.get(i).id)) {
+                serverList.setSelectedIndex(i);
+                return;
+            }
+        }
+    }
+
+    private void addServerDialog() {
+        JoinFailure detected = detectJoinFailure(settings.installPath()
+                .resolve("logs").resolve("minecraft-latest.log"));
+
+        JTextField nameField = new JTextField(detected != null ? "" : "", 24);
+        JTextField addressField = new JTextField(detected == null ? "" : detected.address(), 24);
+        JComboBox<String> loaderField = new JComboBox<>(new String[]{"NeoForge", "Fabric", "Vanilla"});
+        JTextField loaderVersionField = new JTextField(
+                detected == null ? "21.1.268" : detected.neoForgeVersion(), 14);
+        JComboBox<String> minecraftField = new JComboBox<>(
+                VersionRegistry.all().keySet().toArray(String[]::new));
+        minecraftField.setSelectedItem(VersionRegistry.all().containsKey(settings.version())
+                ? settings.version() : VersionRegistry.defaultVersion());
+        loaderField.setSelectedItem(detected == null ? "NeoForge" : "NeoForge");
+
+        JPanel form = new JPanel();
+        form.setOpaque(false);
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
+        form.setBorder(BorderFactory.createEmptyBorder(6, 4, 4, 4));
+        form.add(dialogLabel("PROFILE NAME (OPTIONAL)"));
+        form.add(nameField);
+        form.add(strut(10));
+        form.add(dialogLabel("SERVER ADDRESS"));
+        form.add(addressField);
+        form.add(strut(10));
+        form.add(dialogLabel("MOD LOADER"));
+        form.add(loaderField);
+        form.add(strut(10));
+        form.add(dialogLabel("LOADER VERSION"));
+        form.add(loaderVersionField);
+        form.add(strut(10));
+        form.add(dialogLabel("MINECRAFT VERSION"));
+        form.add(minecraftField);
+        if (detected != null) {
+            form.add(strut(12));
+            JLabel hint = new JLabel("<html>Detected from the last join attempt: this server asked for"
+                    + " NeoForge " + detected.neoForgeVersion() + ".</html>");
+            hint.setFont(font(Font.PLAIN, 11f));
+            hint.setForeground(ACCENT);
+            form.add(hint);
+        }
+
+        Runnable syncLoader = () -> {
+            boolean neo = "NeoForge".equals(loaderField.getSelectedItem());
+            boolean fabric = "Fabric".equals(loaderField.getSelectedItem());
+            loaderVersionField.setEnabled(neo || fabric);
+            if (neo && (loaderVersionField.getText().isBlank()
+                    || FabricInstaller.DEFAULT_LOADER.equals(loaderVersionField.getText().trim()))) {
+                loaderVersionField.setText("21.1.268");
+            }
+            if (fabric && (loaderVersionField.getText().isBlank()
+                    || "21.1.268".equals(loaderVersionField.getText().trim()))) {
+                loaderVersionField.setText(FabricInstaller.DEFAULT_LOADER);
+            }
+        };
+        loaderField.addActionListener(event -> syncLoader.run());
+        syncLoader.run();
+
+        int result = JOptionPane.showConfirmDialog(frame, form, "Add server profile",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (result != JOptionPane.OK_OPTION) return;
+        String address = addressField.getText().trim();
+        if (address.isBlank()) {
+            JOptionPane.showMessageDialog(frame, "Enter the server address, for example play.example.net.",
+                    "Address required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String loader = switch ((String) loaderField.getSelectedItem()) {
+            case "Fabric" -> "fabric";
+            case "Vanilla" -> "vanilla";
+            default -> "neoforge";
+        };
+        String loaderVersion = loaderVersionField.getText().trim();
+        if (!"vanilla".equals(loader) && loaderVersion.isBlank()) {
+            JOptionPane.showMessageDialog(frame, "Enter the " + loaderField.getSelectedItem()
+                            + " version the server uses.",
+                    "Loader version required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        try {
+            Optional<ServerProfile> existing = profileStore().findByAddress(address);
+            if (existing.isPresent()) {
+                refreshServers();
+                selectServer(existing.get().id);
+                setStatus("A profile for " + address + " already exists.");
+                return;
+            }
+            String minecraft = String.valueOf(minecraftField.getSelectedItem());
+            ServerProfile profile = profileStore().create(address, nameField.getText(),
+                    loader, loaderVersion, minecraft);
+            refreshServers();
+            selectServer(profile.id);
+            setStatus("Created profile for " + profile.address + ". Press Play to install "
+                    + profile.loaderLabel() + ".");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(frame, rootMessage(e), "Could not create profile",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private JLabel dialogLabel(String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(font(Font.BOLD, 9.5f));
+        label.setForeground(DIM);
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        label.setBorder(BorderFactory.createEmptyBorder(0, 0, 4, 0));
+        return label;
+    }
+
+    private void importPackForSelected() {
+        ServerProfile profile = serverList.getSelectedValue();
+        if (profile == null) {
+            setStatus("Select a server profile first.");
+            return;
+        }
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Import modpack into " + profile.displayName());
+        chooser.setFileFilter(new FileNameExtensionFilter(
+                "Modpacks (.mrpack, .zip, .jar)", "mrpack", "zip", "jar"));
+        if (chooser.showOpenDialog(frame) != JFileChooser.APPROVE_OPTION) return;
+        Path file = chooser.getSelectedFile().toPath();
+        if (!busy.compareAndSet(false, true)) return;
+        serverPlayButton.setEnabled(false);
+        markActivity("Importing pack", ACCENT);
+        setStatus("Reading " + file.getFileName() + "…");
+        Path root = settings.installPath();
+        new SwingWorker<String, String>() {
+            @Override
+            protected String doInBackground() throws Exception {
+                ModpackImporter.Result result = ModpackImporter.importPack(
+                        file, profile.gameDir(root), profile.modsDir(root),
+                        message -> publish("STATUS|" + message));
+                profile.packName = file.getFileName().toString();
+                profile.packSource = file.toAbsolutePath().toString();
+                profileStore().save(profile);
+                return result.note();
+            }
+
+            @Override
+            protected void process(List<String> chunks) {
+                chunks.forEach(chunk -> setStatus(chunk.substring("STATUS|".length())));
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    String note = get();
+                    setStatus(note);
+                    refreshServers();
+                    JOptionPane.showMessageDialog(frame, note, "Modpack imported",
+                            JOptionPane.INFORMATION_MESSAGE);
+                } catch (Exception e) {
+                    setStatus("Pack import failed: " + rootMessage(e));
+                    JOptionPane.showMessageDialog(frame, rootMessage(e), "Pack import failed",
+                            JOptionPane.ERROR_MESSAGE);
+                } finally {
+                    busy.set(false);
+                    updateServerSelection();
+                    markActivity("Ready", DIM);
+                }
+            }
+        }.execute();
+    }
+
+    private record JoinFailure(String address, String neoForgeVersion) {}
+
+    private static JoinFailure detectJoinFailure(Path log) {
+        if (log == null || !Files.isRegularFile(log)) return null;
+        Pattern connecting = Pattern.compile("Connecting to ([^,\\s]+), (\\d+)");
+        Pattern requires = Pattern.compile(
+                "(?:Incompatible client!\\s*)?Please use NeoForge\\s+([0-9][0-9A-Za-z.\\-]*)");
+        String address = null;
+        JoinFailure failure = null;
+        try {
+            for (String line : Files.readAllLines(log, StandardCharsets.UTF_8)) {
+                Matcher connection = connecting.matcher(line);
+                if (connection.find()) {
+                    String port = connection.group(2);
+                    address = connection.group(1) + ("25565".equals(port) ? "" : ":" + port);
+                }
+                Matcher requirement = requires.matcher(line);
+                if (requirement.find()) {
+                    String version = requirement.group(1).replaceAll("[^0-9A-Za-z.\\-].*$", "");
+                    failure = new JoinFailure(address == null ? "" : address, version);
+                }
+            }
+        } catch (Exception ignored) {
+            return failure;
+        }
+        return failure;
+    }
+
+    private void offerNeoForgeProfile(JoinFailure failure, ServerProfile launched) {
+        if (failure == null || failure.address() == null || failure.address().isBlank()) return;
+        if (launched != null && launched.isNeoForge()
+                && failure.neoForgeVersion().equals(launched.loaderVersion)) return;
+
+        String message = "The server " + failure.address() + " requires NeoForge "
+                + failure.neoForgeVersion() + ".\n\n"
+                + (launched != null && !launched.isNeoForge()
+                ? "Carbon can keep the current profile and add a separate NeoForge profile for this server."
+                : "Create or update a server profile so Carbon installs that loader?");
+        int choice = JOptionPane.showConfirmDialog(frame, message, "NeoForge required",
+                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+        if (choice != JOptionPane.YES_OPTION) return;
+        try {
+            ProfileStore store = profileStore();
+            Optional<ServerProfile> existing = store.findByAddress(failure.address());
+            ServerProfile profile;
+            if (existing.isPresent() && existing.get().isNeoForge()) {
+                profile = existing.get();
+            } else if (launched != null && launched.isNeoForge()) {
+                profile = launched;
+            } else if (existing.isPresent()) {
+                profile = null;
+            } else {
+                profile = null;
+            }
+            if (profile == null) {
+                String mc = launched == null ? settings.version()
+                        : launched.minecraftVersion;
+                profile = store.create(failure.address(), "", "neoforge",
+                        failure.neoForgeVersion(), mc);
+            } else {
+                profile.loader = "neoforge";
+                profile.loaderVersion = failure.neoForgeVersion();
+                store.save(profile);
+            }
+            refreshServers();
+            selectServer(profile.id);
+            setStatus("NeoForge profile ready for " + profile.address
+                    + ". Press Play to install NeoForge " + failure.neoForgeVersion() + ".");
+        } catch (Exception e) {
+            setStatus("Could not create NeoForge profile: " + rootMessage(e));
+        }
     }
 
     private void refreshMods() {
@@ -1215,10 +1751,26 @@ public final class LauncherApp {
 
     private record ModEntry(Path path, String name, String detail, boolean enabled) {}
     private enum Glyph {
-        PLAY, MODS, SETTINGS;
+        SERVERS, PLAY, MODS, SETTINGS;
 
         void paint(Graphics2D g2, float size) {
             switch (this) {
+                case SERVERS -> {
+                    float left = size * 0.18f;
+                    float right = size * 0.82f;
+                    float height = size * 0.16f;
+                    float gap = size * 0.08f;
+                    float arc = size * 0.07f;
+                    g2.setStroke(new BasicStroke(Math.max(1.4f, size * 0.07f),
+                            BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                    for (int i = 0; i < 3; i++) {
+                        float y = size * 0.18f + i * (height + gap);
+                        g2.draw(new RoundRectangle2D.Float(left, y, right - left, height, arc, arc));
+                        g2.fill(new Ellipse2D.Float(left + size * 0.06f,
+                                y + height / 2f - size * 0.025f,
+                                size * 0.05f, size * 0.05f));
+                    }
+                }
                 case PLAY -> {
                     Path2D.Float triangle = new Path2D.Float();
                     triangle.moveTo(size * 0.32f, size * 0.20f);
@@ -1481,6 +2033,71 @@ public final class LauncherApp {
                 g2.fill(new RoundRectangle2D.Float(6, 3, width - 12, height - 6, 10, 10));
                 g2.setColor(ACCENT);
                 g2.fill(new RoundRectangle2D.Float(6, (height - 20) / 2f, 3, 20, 3, 3));
+            } else {
+                g2.setColor(STROKE_SOFT);
+                g2.drawLine(16, height - 1, width - 16, height - 1);
+            }
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    private final class ServerRow extends JPanel implements ListCellRenderer<ServerProfile> {
+        private final JLabel name = new JLabel();
+        private final JLabel detail = new JLabel();
+        private final JLabel badge = new JLabel();
+        private boolean selected;
+
+        ServerRow() {
+            super(new BorderLayout(12, 0));
+            setOpaque(false);
+            setBorder(BorderFactory.createEmptyBorder(11, 16, 11, 16));
+
+            JPanel text = new JPanel();
+            text.setOpaque(false);
+            text.setLayout(new StackLayout(0));
+            name.setFont(font(Font.BOLD, 13.5f));
+            name.setForeground(TEXT);
+            name.setAlignmentX(Component.LEFT_ALIGNMENT);
+            detail.setFont(font(Font.PLAIN, 11f));
+            detail.setForeground(MUTED);
+            detail.setAlignmentX(Component.LEFT_ALIGNMENT);
+            text.add(name);
+            text.add(strut(3));
+            text.add(detail);
+            add(text, BorderLayout.CENTER);
+
+            badge.setFont(font(Font.BOLD, 9.5f));
+            badge.setForeground(ACCENT);
+            badge.setHorizontalAlignment(SwingConstants.RIGHT);
+            add(badge, BorderLayout.EAST);
+        }
+
+        @Override
+        public Component getListCellRendererComponent(JList<? extends ServerProfile> list,
+                                                      ServerProfile profile, int index,
+                                                      boolean isSelected, boolean cellHasFocus) {
+            name.setText(profile.displayName());
+            detail.setText(profile.address + "  ·  " + profile.loaderLabel()
+                    + "  ·  MC " + profile.minecraftVersion + "  ·  "
+                    + countJars(profile.modsDir(settings.installPath())) + " mods");
+            badge.setText(profile.loader == null ? "VANILLA" : profile.loader.toUpperCase(Locale.ROOT));
+            badge.setForeground(profile.isNeoForge() ? ACCENT : profile.isFabric() ? new Color(0xE0B25C) : MUTED);
+            selected = isSelected;
+            return this;
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int width = getWidth();
+            int height = getHeight();
+            if (selected) {
+                g2.setColor(ACCENT_TINT);
+                g2.fill(new RoundRectangle2D.Float(6, 3, width - 12, height - 6, 10, 10));
+                g2.setColor(ACCENT);
+                g2.fill(new RoundRectangle2D.Float(6, (height - 22) / 2f, 3, 22, 3, 3));
             } else {
                 g2.setColor(STROKE_SOFT);
                 g2.drawLine(16, height - 1, width - 16, height - 1);
