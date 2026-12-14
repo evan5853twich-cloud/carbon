@@ -59,6 +59,9 @@ public final class NeoForgeLauncher {
         command.add("-Xmx" + Math.max(1024, memoryMb) + "M");
         command.add("-Djava.net.preferIPv6Addresses=system");
         command.add("-Dfml.queryResult=confirm");
+        command.add("-Dcarbon.installDir=" + root);
+        command.add("-Dcarbon.profile.id=" + profile.id);
+        command.add("-Dcarbon.profile.address=" + profile.address);
 
         JsonObject arguments = neoJson.getAsJsonObject("arguments");
         JsonArray jvm = arguments == null ? null : arguments.getAsJsonArray("jvm");

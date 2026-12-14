@@ -1,6 +1,6 @@
 # Fiber (built-in)
 
-Fiber is not a wiring/redstone mod. It is a **live module manager** built into Carbon, inspired by the same idea as [irene's Hotwire](https://modrinth.com/mod/irenehotwire): add, remove, update and toggle mods while the game keeps running.
+Fiber is not a wiring/redstone mod. It is a **live module manager** built into Carbon: add, remove, update and toggle mods while the game keeps running.
 
 ## What is implemented
 

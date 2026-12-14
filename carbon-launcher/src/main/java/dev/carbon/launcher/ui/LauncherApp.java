@@ -2,6 +2,8 @@ package dev.carbon.launcher.ui;
 
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLaf;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import dev.carbon.api.ModuleMetadata;
 import dev.carbon.auth.MicrosoftAuth;
 import dev.carbon.compat.fabric.FabricModAdapter;
@@ -14,6 +16,8 @@ import dev.carbon.launcher.NeoForgeLauncher;
 import dev.carbon.launcher.profile.ModpackImporter;
 import dev.carbon.launcher.profile.ProfileStore;
 import dev.carbon.launcher.profile.ServerProfile;
+import dev.carbon.launcher.profile.modsync.ChannelCatalog;
+import dev.carbon.launcher.profile.modsync.ServerModSync;
 import dev.carbon.launcher.settings.LauncherSettings;
 import dev.carbon.version.VersionProfile;
 import dev.carbon.version.VersionRegistry;
@@ -91,26 +95,30 @@ import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static dev.carbon.launcher.ui.Theme.ACCENT;
+import static dev.carbon.launcher.ui.Theme.ACCENT_HOVER;
+import static dev.carbon.launcher.ui.Theme.ACCENT_PRESS;
+import static dev.carbon.launcher.ui.Theme.ACCENT_TINT;
+import static dev.carbon.launcher.ui.Theme.CANVAS;
+import static dev.carbon.launcher.ui.Theme.CARD;
+import static dev.carbon.launcher.ui.Theme.CARD_RAISED;
+import static dev.carbon.launcher.ui.Theme.DANGER;
+import static dev.carbon.launcher.ui.Theme.DIM;
+import static dev.carbon.launcher.ui.Theme.FIELD;
+import static dev.carbon.launcher.ui.Theme.GOLD;
+import static dev.carbon.launcher.ui.Theme.MONO_FONT;
+import static dev.carbon.launcher.ui.Theme.MUTED;
+import static dev.carbon.launcher.ui.Theme.ON_ACCENT;
+import static dev.carbon.launcher.ui.Theme.SIDEBAR;
+import static dev.carbon.launcher.ui.Theme.STROKE;
+import static dev.carbon.launcher.ui.Theme.STROKE_SOFT;
+import static dev.carbon.launcher.ui.Theme.TEXT;
+import static dev.carbon.launcher.ui.Theme.UI_FONT;
+import static dev.carbon.launcher.ui.Theme.display;
+import static dev.carbon.launcher.ui.Theme.font;
+
 /** Card-based desktop launcher for Carbon, built on FlatLaf. */
 public final class LauncherApp {
-    private static final Color CANVAS = new Color(0x0E1013);
-    private static final Color SIDEBAR = new Color(0x121519);
-    private static final Color CARD = new Color(0x191D23);
-    private static final Color FIELD = new Color(0x20252C);
-    private static final Color STROKE = new Color(0x2A313A);
-    private static final Color STROKE_SOFT = new Color(0x222831);
-    private static final Color TEXT = new Color(0xECEFF2);
-    private static final Color MUTED = new Color(0x98A2AE);
-    private static final Color DIM = new Color(0x6A7480);
-    private static final Color ACCENT = new Color(0x4FBF7B);
-    private static final Color ACCENT_HOVER = new Color(0x62D18D);
-    private static final Color ACCENT_PRESS = new Color(0x3FA266);
-    private static final Color ACCENT_TINT = new Color(79, 191, 123, 32);
-    private static final Color ON_ACCENT = new Color(0x0B1A11);
-
-    private static final String UI_FONT = pickFont("Segoe UI Variable Text", "Segoe UI", "Inter", "Dialog");
-    private static final String MONO_FONT = pickFont("Cascadia Mono", "Consolas", "JetBrains Mono", "Monospaced");
-
     private final LauncherSettings settings = LauncherSettings.load();
     private final MicrosoftAuth auth = new MicrosoftAuth();
     private final AtomicBoolean busy = new AtomicBoolean();
@@ -142,6 +150,7 @@ public final class LauncherApp {
     private CardLayout serverViews;
     private JPanel serverDeck;
     private JButton serverPlayButton;
+    private JButton serverSyncButton;
     private JLabel serverDetail;
     private JTextField installDirField;
     private JSpinner memoryField;
@@ -166,9 +175,9 @@ public final class LauncherApp {
         UIManager.put("Label.foreground", TEXT);
         UIManager.put("Label.disabledForeground", DIM);
         UIManager.put("Button.foreground", TEXT);
-        UIManager.put("Component.arc", 10);
-        UIManager.put("Button.arc", 10);
-        UIManager.put("TextComponent.arc", 10);
+        UIManager.put("Component.arc", 8);
+        UIManager.put("Button.arc", 8);
+        UIManager.put("TextComponent.arc", 8);
         UIManager.put("Component.focusWidth", 0);
         UIManager.put("Component.innerFocusWidth", 0);
         UIManager.put("Component.accentColor", ACCENT);
@@ -179,8 +188,8 @@ public final class LauncherApp {
         UIManager.put("ScrollBar.thumbArc", 10);
         UIManager.put("ScrollBar.thumbInsets", new Insets(2, 2, 2, 2));
         UIManager.put("ScrollBar.track", CANVAS);
-        UIManager.put("ScrollBar.thumb", new Color(0x39414C));
-        UIManager.put("ScrollBar.hoverThumbColor", new Color(0x46505D));
+        UIManager.put("ScrollBar.thumb", new Color(0x3D3F44));
+        UIManager.put("ScrollBar.hoverThumbColor", new Color(0x4C4E54));
         UIManager.put("ComboBox.background", FIELD);
         UIManager.put("ComboBox.foreground", TEXT);
         UIManager.put("ComboBox.selectionBackground", ACCENT_TINT);
@@ -216,8 +225,8 @@ public final class LauncherApp {
     private void buildUi() {
         frame = new JFrame("Carbon Launcher");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(1120, 700);
-        frame.setMinimumSize(new Dimension(980, 650));
+        frame.setSize(1180, 764);
+        frame.setMinimumSize(new Dimension(1020, 700));
         frame.setLocationRelativeTo(null);
         frame.setResizable(true);
         frame.setBackground(CANVAS);
@@ -232,14 +241,11 @@ public final class LauncherApp {
 
         JPanel main = new JPanel(new BorderLayout());
         main.setBackground(CANVAS);
+        main.add(buildTopNav(), BorderLayout.NORTH);
         main.add(content, BorderLayout.CENTER);
         main.add(buildFooter(), BorderLayout.SOUTH);
 
-        JPanel root = new JPanel(new BorderLayout());
-        root.setBackground(CANVAS);
-        root.add(buildSidebar(), BorderLayout.WEST);
-        root.add(main, BorderLayout.CENTER);
-        frame.setContentPane(root);
+        frame.setContentPane(main);
         frame.setIconImages(windowIcons());
         frame.getRootPane().putClientProperty("JRootPane.titleBarBackground", SIDEBAR);
         frame.getRootPane().putClientProperty("JRootPane.titleBarForeground", TEXT);
@@ -248,107 +254,98 @@ public final class LauncherApp {
         showCard("servers");
     }
 
-    private JPanel buildSidebar() {
-        JPanel sidebar = new JPanel(new BorderLayout());
-        sidebar.setBackground(SIDEBAR);
-        sidebar.setPreferredSize(new Dimension(236, 0));
-        sidebar.setBorder(new MatteBorder(0, 0, 0, 1, STROKE_SOFT));
+    private JPanel buildTopNav() {
+        JPanel bar = new JPanel(new BorderLayout(24, 0));
+        bar.setBackground(SIDEBAR);
+        bar.setPreferredSize(new Dimension(0, 68));
+        bar.setBorder(new javax.swing.border.CompoundBorder(
+                new MatteBorder(0, 0, 1, 0, STROKE_SOFT),
+                BorderFactory.createEmptyBorder(0, 20, 0, 16)));
 
-        JPanel top = new Stack(0);
-        top.add(buildBrand());
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        left.setOpaque(false);
+        left.add(buildBrand());
 
-        JPanel nav = new Stack(4);
-        nav.setBorder(BorderFactory.createEmptyBorder(4, 16, 0, 16));
+        JPanel nav = new JPanel(new FlowLayout(FlowLayout.LEFT, 2, 0));
+        nav.setOpaque(false);
+        nav.setBorder(BorderFactory.createEmptyBorder(0, 26, 0, 0));
         nav.add(new NavButton("Servers", "servers", Glyph.SERVERS));
         nav.add(new NavButton("Play", "play", Glyph.PLAY));
         nav.add(new NavButton("Mods", "mods", Glyph.MODS));
         nav.add(new NavButton("Settings", "settings", Glyph.SETTINGS));
-        top.add(nav);
-        sidebar.add(top, BorderLayout.NORTH);
-
-        JLabel version = new JLabel("Carbon 1.0  ·  Fabric + NeoForge", SwingConstants.CENTER);
-        version.setFont(font(Font.PLAIN, 9.5f));
-        version.setForeground(DIM);
-        version.setBorder(BorderFactory.createEmptyBorder(4, 0, 14, 0));
-
-        JPanel bottom = new Stack(0);
-        bottom.add(buildAccountCard());
-        bottom.add(version);
-        sidebar.add(bottom, BorderLayout.SOUTH);
-        return sidebar;
+        left.add(nav);
+        bar.add(left, BorderLayout.WEST);
+        bar.add(buildAccountChip(), BorderLayout.EAST);
+        return bar;
     }
 
     private JPanel buildBrand() {
         JPanel brand = new JPanel();
         brand.setOpaque(false);
         brand.setLayout(new BoxLayout(brand, BoxLayout.X_AXIS));
-        brand.setBorder(BorderFactory.createEmptyBorder(24, 22, 24, 20));
-        brand.setAlignmentX(Component.LEFT_ALIGNMENT);
-        brand.setMaximumSize(new Dimension(Short.MAX_VALUE, 92));
+        brand.setBorder(BorderFactory.createEmptyBorder(0, 2, 0, 0));
+        brand.setAlignmentY(Component.CENTER_ALIGNMENT);
 
-        brand.add(new Monogram(38));
-        brand.add(Box.createHorizontalStrut(12));
+        brand.add(new Monogram(34));
+        brand.add(Box.createHorizontalStrut(11));
 
         JPanel names = new JPanel();
         names.setOpaque(false);
         names.setLayout(new StackLayout(0));
         names.setAlignmentY(Component.CENTER_ALIGNMENT);
         JLabel name = new JLabel("CARBON");
-        name.setFont(font(Font.BOLD, 17f));
+        name.setFont(display(16f));
         name.setForeground(TEXT);
         name.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JLabel sub = new JLabel("LAUNCHER");
-        sub.setFont(font(Font.BOLD, 9.5f));
+        JLabel sub = new JLabel("MINECRAFT LAUNCHER");
+        sub.setFont(font(Font.BOLD, 8f));
         sub.setForeground(DIM);
         sub.setAlignmentX(Component.LEFT_ALIGNMENT);
         names.add(name);
         names.add(strut(1));
         names.add(sub);
         brand.add(names);
-        brand.add(Box.createHorizontalGlue());
+        brand.add(Box.createHorizontalStrut(14));
         return brand;
     }
 
-    private JPanel buildAccountCard() {
-        Card card = new Card(new BorderLayout(0, 10), 12);
-        card.setBackground(new Color(0x171B20));
-        card.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+    private JPanel buildAccountChip() {
+        Card card = new Card(new BorderLayout(10, 0), 10);
+        card.setBackground(CARD_RAISED);
+        card.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
 
-        JPanel row = new JPanel(new BorderLayout(10, 0));
-        row.setOpaque(false);
         avatar = new Avatar();
-        row.add(avatar, BorderLayout.WEST);
+        card.add(avatar, BorderLayout.WEST);
 
         JPanel names = new JPanel();
         names.setOpaque(false);
         names.setLayout(new StackLayout(0));
+        JLabel caption = new JLabel("MICROSOFT ACCOUNT");
+        caption.setFont(font(Font.BOLD, 7.8f));
+        caption.setForeground(DIM);
+        caption.setAlignmentX(Component.LEFT_ALIGNMENT);
         accountLabel = new JLabel("Not signed in");
-        accountLabel.setFont(font(Font.BOLD, 12.5f));
+        accountLabel.setFont(font(Font.BOLD, 11.5f));
         accountLabel.setForeground(TEXT);
         accountLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         accountSub = new JLabel("Sign in to play");
-        accountSub.setFont(font(Font.PLAIN, 10.5f));
+        accountSub.setFont(font(Font.PLAIN, 9.5f));
         accountSub.setForeground(MUTED);
         accountSub.setAlignmentX(Component.LEFT_ALIGNMENT);
-        names.add(accountLabel);
+        names.add(caption);
         names.add(strut(2));
+        names.add(accountLabel);
+        names.add(strut(1));
         names.add(accountSub);
-        row.add(names, BorderLayout.CENTER);
-        card.add(row, BorderLayout.NORTH);
+        card.add(names, BorderLayout.CENTER);
 
         accountButton = new LauncherButton("Sign in", false);
-        accountButton.setFont(font(Font.BOLD, 11.5f));
-        accountButton.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
+        accountButton.setFont(font(Font.BOLD, 10.5f));
+        accountButton.setBorder(BorderFactory.createEmptyBorder(6, 11, 6, 11));
+        accountButton.setPreferredSize(new Dimension(74, 28));
         accountButton.addActionListener(event -> startLogin());
-        card.add(accountButton, BorderLayout.SOUTH);
-
-        JPanel wrap = new JPanel(new BorderLayout());
-        wrap.setOpaque(false);
-        wrap.setBorder(BorderFactory.createEmptyBorder(0, 16, 4, 16));
-        wrap.setAlignmentX(Component.CENTER_ALIGNMENT);
-        wrap.setMaximumSize(new Dimension(Short.MAX_VALUE, 124));
-        wrap.add(card);
-        return wrap;
+        card.add(accountButton, BorderLayout.EAST);
+        return card;
     }
 
     private JPanel buildFooter() {
@@ -356,45 +353,39 @@ public final class LauncherApp {
         footer.setBackground(SIDEBAR);
         footer.setBorder(new javax.swing.border.CompoundBorder(
                 new MatteBorder(1, 0, 0, 0, STROKE_SOFT),
-                BorderFactory.createEmptyBorder(7, 16, 7, 16)));
+                BorderFactory.createEmptyBorder(7, 18, 7, 18)));
 
         JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         left.setOpaque(false);
-        left.add(new Dot(8, ACCENT));
+        left.add(new Dot(7, ACCENT));
         statusLine = new JLabel("Ready");
         statusLine.setFont(font(Font.PLAIN, 11.5f));
         statusLine.setForeground(MUTED);
         left.add(statusLine);
         footer.add(left, BorderLayout.WEST);
 
-        JLabel right = new JLabel("Fabric + NeoForge support  ·  Java 21 bundled");
+        JLabel right = new JLabel("Fabric + NeoForge  ·  Java 21 bundled");
         right.setFont(font(Font.PLAIN, 11f));
         right.setForeground(DIM);
         footer.add(right, BorderLayout.EAST);
         return footer;
     }
     private JPanel buildServersPanel() {
-        JPanel page = new JPanel(new BorderLayout(0, 16));
+        JPanel page = new JPanel(new BorderLayout(0, 0));
         page.setOpaque(false);
-        page.setBorder(BorderFactory.createEmptyBorder(26, 32, 16, 32));
 
-        JPanel top = new JPanel(new BorderLayout(12, 0));
-        top.setOpaque(false);
-        top.add(header("Servers", "One profile per server: own loader, own mods, own saves"), BorderLayout.CENTER);
-        JPanel topActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
-        topActions.setOpaque(false);
-        serverCount = new PillLabel();
-        topActions.add(serverCount);
-        topActions.add(button("Add server", true, this::addServerDialog));
-        top.add(topActions, BorderLayout.EAST);
-        page.add(top, BorderLayout.NORTH);
+        page.add(buildServersHero(), BorderLayout.NORTH);
+
+        JPanel body = new JPanel(new BorderLayout(0, 12));
+        body.setOpaque(false);
+        body.setBorder(BorderFactory.createEmptyBorder(18, 34, 18, 34));
 
         Card card = new Card(new BorderLayout());
-        card.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        card.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
         serverModel = new DefaultListModel<>();
         serverList = new JList<>(serverModel);
         serverList.setCellRenderer(new ServerRow());
-        serverList.setFixedCellHeight(66);
+        serverList.setFixedCellHeight(76);
         serverList.setOpaque(false);
         serverList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         serverList.setBackground(CARD);
@@ -414,27 +405,90 @@ public final class LauncherApp {
         serverDeck.add(scroll(serverList), "list");
         serverDeck.add(buildServersEmpty(), "empty");
         card.add(serverDeck, BorderLayout.CENTER);
-        page.add(card, BorderLayout.CENTER);
+        body.add(card, BorderLayout.CENTER);
 
         JPanel bottom = new JPanel(new BorderLayout(0, 10));
         bottom.setOpaque(false);
         serverDetail = new JLabel(" ");
         serverDetail.setFont(font(Font.PLAIN, 11.5f));
         serverDetail.setForeground(MUTED);
+        serverDetail.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 0));
         bottom.add(serverDetail, BorderLayout.NORTH);
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        JPanel actions = new JPanel(new BorderLayout());
         actions.setOpaque(false);
-        serverPlayButton = button("Play selected", true, this::playSelectedServer);
-        serverPlayButton.setPreferredSize(new Dimension(150, 38));
-        actions.add(serverPlayButton);
-        actions.add(button("Import pack", false, this::importPackForSelected));
-        actions.add(button("Open mods", false, this::openSelectedMods));
-        actions.add(button("Remove", false, this::removeSelectedServer));
-        actions.add(button("Refresh", false, this::refreshServers));
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        left.setOpaque(false);
+        serverPlayButton = button("Play", true, this::playSelectedServer);
+        serverPlayButton.setPreferredSize(new Dimension(132, 38));
+        left.add(serverPlayButton);
+        serverSyncButton = button("Sync mods", false, this::syncSelectedMods);
+        left.add(serverSyncButton);
+        left.add(button("Import pack", false, this::importPackForSelected));
+        left.add(button("Open mods", false, this::openSelectedMods));
+        actions.add(left, BorderLayout.WEST);
+
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        right.setOpaque(false);
+        right.add(button("Remove", false, this::removeSelectedServer));
+        right.add(button("Refresh", false, this::refreshServers));
+        actions.add(right, BorderLayout.EAST);
         bottom.add(actions, BorderLayout.CENTER);
-        page.add(bottom, BorderLayout.SOUTH);
+        body.add(bottom, BorderLayout.SOUTH);
+        page.add(body, BorderLayout.CENTER);
         return page;
+    }
+
+    private JPanel buildServersHero() {
+        HeroArt hero = new HeroArt();
+        hero.setLayout(new BorderLayout());
+        hero.setBorder(BorderFactory.createEmptyBorder(24, 34, 22, 34));
+        hero.setPreferredSize(new Dimension(0, 234));
+
+        JPanel top = new JPanel(new BorderLayout());
+        top.setOpaque(false);
+        JLabel kicker = new JLabel("MINECRAFT: JAVA EDITION");
+        kicker.setFont(font(Font.BOLD, 10f));
+        kicker.setForeground(new Color(255, 255, 255, 180));
+        top.add(kicker, BorderLayout.WEST);
+        JLabel edition = new JLabel("SERVER LIBRARY");
+        edition.setFont(font(Font.BOLD, 9.5f));
+        edition.setForeground(new Color(255, 255, 255, 165));
+        edition.setBorder(BorderFactory.createLineBorder(new Color(255, 255, 255, 70), 1, true));
+        edition.setHorizontalAlignment(SwingConstants.CENTER);
+        edition.setPreferredSize(new Dimension(112, 24));
+        top.add(edition, BorderLayout.EAST);
+        hero.add(top, BorderLayout.NORTH);
+
+        JPanel bottom = new JPanel();
+        bottom.setOpaque(false);
+        bottom.setLayout(new StackLayout(0));
+        HeroTitle title = new HeroTitle("Servers");
+        title.setFont(display(40f));
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        HeroTitle subtitle = new HeroTitle(
+                "Every server gets its own loader, mods, configs and saves.");
+        subtitle.setFont(font(Font.PLAIN, 13f));
+        subtitle.setSubtitle(true);
+        subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        bottom.add(title);
+        bottom.add(strut(2));
+        bottom.add(subtitle);
+        bottom.add(strut(14));
+
+        GlassBar bar = new GlassBar();
+        bar.setLayout(new BorderLayout(12, 0));
+        bar.setBorder(BorderFactory.createEmptyBorder(9, 14, 9, 10));
+        bar.setAlignmentX(Component.LEFT_ALIGNMENT);
+        serverCount = new PillLabel();
+        serverCount.setForeground(new Color(255, 255, 255, 205));
+        bar.add(serverCount, BorderLayout.WEST);
+        JButton add = button("Add server", true, this::addServerDialog);
+        add.setPreferredSize(new Dimension(124, 34));
+        bar.add(add, BorderLayout.EAST);
+        bottom.add(bar);
+        hero.add(bottom, BorderLayout.SOUTH);
+        return hero;
     }
 
     private JPanel buildServersEmpty() {
@@ -444,103 +498,142 @@ public final class LauncherApp {
         inner.setOpaque(false);
         inner.setLayout(new BoxLayout(inner, BoxLayout.Y_AXIS));
 
-        GlyphIcon icon = new GlyphIcon(Glyph.SERVERS, 64);
+        GlyphIcon icon = new GlyphIcon(Glyph.SERVERS, 68);
         icon.setAlignmentX(Component.CENTER_ALIGNMENT);
-        JLabel title = new JLabel("No server profiles yet");
-        title.setFont(font(Font.BOLD, 14f));
+        JLabel title = new JLabel("Add your first server");
+        title.setFont(display(17f));
         title.setForeground(TEXT);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
-        JLabel hint = new JLabel("Add a server and Carbon keeps its loader and mods separate.");
-        hint.setFont(font(Font.PLAIN, 11.5f));
+        JLabel hint = new JLabel("Carbon installs the exact mods the server asks for, on the first join.");
+        hint.setFont(font(Font.PLAIN, 12f));
         hint.setForeground(MUTED);
         hint.setAlignmentX(Component.CENTER_ALIGNMENT);
         inner.add(icon);
-        inner.add(strut(14));
+        inner.add(strut(16));
         inner.add(title);
-        inner.add(strut(4));
+        inner.add(strut(6));
         inner.add(hint);
+        inner.add(strut(18));
+        JButton add = button("Add server", true, this::addServerDialog);
+        add.setAlignmentX(Component.CENTER_ALIGNMENT);
+        add.setMaximumSize(new Dimension(150, 38));
+        inner.add(add);
         outer.add(inner);
         return outer;
     }
 
     private JPanel buildPlayPanel() {
-        JPanel page = new JPanel(new BorderLayout());
+        JPanel page = new JPanel(new BorderLayout(0, 16));
         page.setOpaque(false);
-        page.setBorder(BorderFactory.createEmptyBorder(26, 32, 16, 32));
+        page.setBorder(BorderFactory.createEmptyBorder(28, 34, 18, 34));
         page.add(header("Play", "Start Minecraft with Carbon's live mod runtime"), BorderLayout.NORTH);
 
-        JPanel top = new JPanel();
+        HeroArt hero = new HeroArt();
+        hero.setLayout(new BorderLayout());
+        hero.setBorder(BorderFactory.createEmptyBorder(22, 28, 20, 28));
+        hero.setPreferredSize(new Dimension(0, 324));
+
+        JPanel top = new JPanel(new BorderLayout());
         top.setOpaque(false);
-        top.setLayout(new StackLayout(0));
-        top.add(buildVersionCard());
-        top.add(strut(16));
+        JLabel kicker = new JLabel("MINECRAFT: JAVA EDITION");
+        kicker.setFont(font(Font.BOLD, 10f));
+        kicker.setForeground(new Color(255, 255, 255, 180));
+        top.add(kicker, BorderLayout.WEST);
+        JLabel edition = new JLabel("CARBON 1.0");
+        edition.setFont(font(Font.BOLD, 9.5f));
+        edition.setForeground(new Color(255, 255, 255, 165));
+        edition.setBorder(BorderFactory.createLineBorder(new Color(255, 255, 255, 70), 1, true));
+        edition.setHorizontalAlignment(SwingConstants.CENTER);
+        edition.setPreferredSize(new Dimension(92, 24));
+        top.add(edition, BorderLayout.EAST);
+        hero.add(top, BorderLayout.NORTH);
 
-        playButton = new LauncherButton("PLAY", true);
-        playButton.setFont(font(Font.BOLD, 19f));
-        playButton.setPreferredSize(new Dimension(0, 62));
-        playButton.setMaximumSize(new Dimension(Short.MAX_VALUE, 62));
-        playButton.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
-        playButton.addActionListener(event -> startGame());
+        JPanel bottom = new JPanel();
+        bottom.setOpaque(false);
+        bottom.setLayout(new StackLayout(0));
 
-        JPanel center = new JPanel(new BorderLayout(0, 16));
-        center.setOpaque(false);
-        center.add(playButton, BorderLayout.NORTH);
-        center.add(buildActivityCard(), BorderLayout.CENTER);
+        HeroTitle title = new HeroTitle("Carbon");
+        title.setFont(display(38f));
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        HeroTitle subtitle = new HeroTitle("Minecraft 1.21.1  ·  Fabric + NeoForge  ·  Java 21");
+        subtitle.setFont(font(Font.PLAIN, 13f));
+        subtitle.setSubtitle(true);
+        subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        bottom.add(title);
+        bottom.add(strut(2));
+        bottom.add(subtitle);
+        bottom.add(strut(16));
+        bottom.add(buildPlayControlBar());
+        hero.add(bottom, BorderLayout.SOUTH);
 
         JPanel body = new JPanel(new BorderLayout(0, 16));
         body.setOpaque(false);
-        body.add(top, BorderLayout.NORTH);
-        body.add(center, BorderLayout.CENTER);
+        body.add(hero, BorderLayout.NORTH);
+        body.add(buildActivityCard(), BorderLayout.CENTER);
         page.add(body, BorderLayout.CENTER);
         return page;
     }
 
-    private JPanel buildVersionCard() {
-        Card card = new Card(14);
-        card.setLayout(new StackLayout(0));
-        card.setBackground(CARD);
-        card.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
+    private JPanel buildPlayControlBar() {
+        GlassBar bar = new GlassBar();
+        bar.setLayout(new BorderLayout(16, 0));
+        bar.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        bar.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel caption = new JLabel("MINECRAFT VERSION");
-        caption.setFont(font(Font.BOLD, 9.5f));
-        caption.setForeground(DIM);
-        caption.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.add(caption);
-        card.add(strut(8));
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
+        left.setOpaque(false);
 
+        JPanel version = new JPanel();
+        version.setOpaque(false);
+        version.setLayout(new StackLayout(0));
+        JLabel versionCaption = new JLabel("VERSION");
+        versionCaption.setFont(font(Font.BOLD, 8.5f));
+        versionCaption.setForeground(new Color(255, 255, 255, 150));
+        versionCaption.setAlignmentX(Component.LEFT_ALIGNMENT);
         versionCombo = new JComboBox<>();
-        versionCombo.setFont(font(Font.PLAIN, 13.5f));
-        versionCombo.setAlignmentX(Component.LEFT_ALIGNMENT);
-        versionCombo.setPreferredSize(new Dimension(420, 40));
-        versionCombo.setMaximumSize(new Dimension(Short.MAX_VALUE, 40));
+        versionCombo.setFont(font(Font.PLAIN, 13f));
+        versionCombo.setPreferredSize(new Dimension(214, 36));
+        versionCombo.setMaximumSize(new Dimension(214, 36));
         versionCombo.putClientProperty("JComponent.roundRect", Boolean.TRUE);
         versionCombo.addActionListener(event -> updateVersionDescription());
-        card.add(versionCombo);
-        card.add(strut(9));
-
+        versionCombo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        version.add(versionCaption);
+        version.add(strut(4));
+        version.add(versionCombo);
         versionDescription = new JLabel(" ");
-        versionDescription.setFont(font(Font.PLAIN, 11.5f));
-        versionDescription.setForeground(MUTED);
-        versionDescription.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.add(versionDescription);
-        card.add(strut(16));
+        versionDescription.setVisible(false);
+        left.add(version);
 
+        JPanel memory = new JPanel();
+        memory.setOpaque(false);
+        memory.setLayout(new StackLayout(0));
+        JLabel memoryCaption = new JLabel("MEMORY");
+        memoryCaption.setFont(font(Font.BOLD, 8.5f));
+        memoryCaption.setForeground(new Color(255, 255, 255, 150));
+        memoryCaption.setAlignmentX(Component.LEFT_ALIGNMENT);
         memoryStatValue = new JLabel(memoryText());
-        JPanel stats = new JPanel(new GridLayout(1, 3, 18, 0));
-        stats.setOpaque(false);
-        stats.setAlignmentX(Component.LEFT_ALIGNMENT);
-        stats.setMaximumSize(new Dimension(Short.MAX_VALUE, 46));
-        stats.add(stat("LOADER", new JLabel("Fabric + NeoForge")));
-        stats.add(stat("MEMORY", memoryStatValue));
-        stats.add(stat("RUNTIME", new JLabel("Java 21 · bundled")));
-        card.add(stats);
+        memoryStatValue.setFont(font(Font.BOLD, 13f));
+        memoryStatValue.setForeground(Color.WHITE);
+        memoryStatValue.setAlignmentX(Component.LEFT_ALIGNMENT);
+        memory.add(memoryCaption);
+        memory.add(strut(6));
+        memory.add(memoryStatValue);
+        left.add(memory);
+        bar.add(left, BorderLayout.WEST);
 
-        return card;
+        playButton = new LauncherButton("PLAY", true);
+        playButton.setFont(font(Font.BOLD, 17f));
+        playButton.setPreferredSize(new Dimension(224, 52));
+        playButton.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        playButton.putClientProperty("JComponent.roundRect", Boolean.TRUE);
+        playButton.addActionListener(event -> startGame());
+        bar.add(playButton, BorderLayout.EAST);
+        return bar;
     }
 
     private JPanel buildActivityCard() {
         Card card = new Card(new BorderLayout(0, 14));
-        card.setBorder(BorderFactory.createEmptyBorder(18, 20, 16, 20));
+        card.setBorder(BorderFactory.createEmptyBorder(20, 22, 18, 22));
 
         JPanel top = new JPanel();
         top.setOpaque(false);
@@ -549,7 +642,7 @@ public final class LauncherApp {
         JPanel row = new JPanel(new BorderLayout());
         row.setOpaque(false);
         JLabel title = new JLabel("Activity");
-        title.setFont(font(Font.BOLD, 13f));
+        title.setFont(display(15f));
         title.setForeground(TEXT);
         row.add(title, BorderLayout.WEST);
         activityState = new JLabel();
@@ -566,12 +659,13 @@ public final class LauncherApp {
         card.add(top, BorderLayout.NORTH);
 
         statusArea = new JTextArea("Ready. Choose a version and press Play.\n\n"
-                + "Carbon downloads Minecraft and its libraries on first launch, then caches them locally.");
+                + "The first launch downloads Minecraft and its libraries. After that Carbon reuses "
+                + "the local cache, so later launches start much faster.");
         statusArea.setEditable(false);
         statusArea.setLineWrap(true);
         statusArea.setWrapStyleWord(true);
         statusArea.setOpaque(false);
-        statusArea.setForeground(new Color(0xAAB4BF));
+        statusArea.setForeground(new Color(0xB9BABD));
         statusArea.setFont(new Font(MONO_FONT, Font.PLAIN, 12));
         statusArea.setBorder(null);
         card.add(scroll(statusArea), BorderLayout.CENTER);
@@ -579,26 +673,30 @@ public final class LauncherApp {
     }
 
     private JPanel buildModsPanel() {
-        JPanel page = new JPanel(new BorderLayout(0, 16));
+        JPanel page = new JPanel(new BorderLayout(0, 14));
         page.setOpaque(false);
-        page.setBorder(BorderFactory.createEmptyBorder(26, 32, 18, 32));
+        page.setBorder(BorderFactory.createEmptyBorder(28, 34, 18, 34));
 
         JPanel top = new JPanel(new BorderLayout(12, 0));
         top.setOpaque(false);
-        top.add(header("Mods", "Jars in the Carbon mods folder"), BorderLayout.CENTER);
-        JPanel countWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 2));
-        countWrap.setOpaque(false);
+        top.add(header("Mods", "Manage the jars used by the local Carbon installation."),
+                BorderLayout.CENTER);
+        JPanel topActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 4));
+        topActions.setOpaque(false);
         modsCount = new PillLabel();
-        countWrap.add(modsCount);
-        top.add(countWrap, BorderLayout.EAST);
+        topActions.add(modsCount);
+        JButton add = button("Add JAR", true, this::addMod);
+        add.setPreferredSize(new Dimension(112, 38));
+        topActions.add(add);
+        top.add(topActions, BorderLayout.EAST);
         page.add(top, BorderLayout.NORTH);
 
         Card card = new Card(new BorderLayout());
-        card.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        card.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
         modsModel = new DefaultListModel<>();
         modsList = new JList<>(modsModel);
         modsList.setCellRenderer(new ModRow());
-        modsList.setFixedCellHeight(56);
+        modsList.setFixedCellHeight(64);
         modsList.setOpaque(false);
         modsList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         modsList.setBackground(CARD);
@@ -611,13 +709,18 @@ public final class LauncherApp {
         card.add(modsDeck, BorderLayout.CENTER);
         page.add(card, BorderLayout.CENTER);
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        JPanel actions = new JPanel(new BorderLayout());
         actions.setOpaque(false);
-        actions.add(button("Add JAR", false, this::addMod));
-        actions.add(button("Enable / Disable", false, this::toggleMod));
-        actions.add(button("Remove", false, this::removeMod));
-        actions.add(button("Open folder", false, () -> openFolder(modsDirectory())));
-        actions.add(button("Refresh", false, this::refreshMods));
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        left.setOpaque(false);
+        left.add(button("Enable / Disable", false, this::toggleMod));
+        left.add(button("Remove", false, this::removeMod));
+        left.add(button("Open folder", false, () -> openFolder(modsDirectory())));
+        actions.add(left, BorderLayout.WEST);
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        right.setOpaque(false);
+        right.add(button("Refresh", false, this::refreshMods));
+        actions.add(right, BorderLayout.EAST);
         page.add(actions, BorderLayout.SOUTH);
         return page;
     }
@@ -629,36 +732,43 @@ public final class LauncherApp {
         inner.setOpaque(false);
         inner.setLayout(new BoxLayout(inner, BoxLayout.Y_AXIS));
 
-        GlyphIcon icon = new GlyphIcon(Glyph.MODS, 64);
+        GlyphIcon icon = new GlyphIcon(Glyph.MODS, 68);
         icon.setAlignmentX(Component.CENTER_ALIGNMENT);
-        JLabel title = new JLabel("No mods installed");
-        title.setFont(font(Font.BOLD, 14f));
+        JLabel title = new JLabel("No mods in this installation");
+        title.setFont(display(17f));
         title.setForeground(TEXT);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
-        JLabel hint = new JLabel("Add Fabric or NeoForge jars to get started.");
-        hint.setFont(font(Font.PLAIN, 11.5f));
+        JLabel hint = new JLabel("Drop in a jar, or add a server profile to sync its mods automatically.");
+        hint.setFont(font(Font.PLAIN, 12f));
         hint.setForeground(MUTED);
         hint.setAlignmentX(Component.CENTER_ALIGNMENT);
         inner.add(icon);
-        inner.add(strut(14));
+        inner.add(strut(16));
         inner.add(title);
-        inner.add(strut(4));
+        inner.add(strut(6));
         inner.add(hint);
+        inner.add(strut(18));
+        JButton add = button("Add JAR", true, this::addMod);
+        add.setAlignmentX(Component.CENTER_ALIGNMENT);
+        add.setMaximumSize(new Dimension(140, 38));
+        inner.add(add);
         outer.add(inner);
         return outer;
     }
 
     private JPanel buildSettingsPanel() {
-        JPanel page = new JPanel(new BorderLayout(0, 16));
+        JPanel page = new JPanel(new BorderLayout(0, 14));
         page.setOpaque(false);
-        page.setBorder(BorderFactory.createEmptyBorder(26, 32, 18, 32));
+        page.setBorder(BorderFactory.createEmptyBorder(28, 34, 18, 34));
 
         JPanel top = new JPanel(new BorderLayout(12, 0));
         top.setOpaque(false);
-        top.add(header("Settings", "Launcher preferences"), BorderLayout.CENTER);
-        JPanel saveWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 2));
+        top.add(header("Settings", "Launcher preferences for this computer."), BorderLayout.CENTER);
+        JPanel saveWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 4));
         saveWrap.setOpaque(false);
-        saveWrap.add(button("Save settings", true, this::saveSettings));
+        JButton save = button("Save settings", true, this::saveSettings);
+        save.setPreferredSize(new Dimension(132, 38));
+        saveWrap.add(save);
         top.add(saveWrap, BorderLayout.EAST);
         page.add(top, BorderLayout.NORTH);
 
@@ -666,6 +776,8 @@ public final class LauncherApp {
         column.add(buildInstallationCard());
         column.add(strut(14));
         column.add(buildWindowCard());
+        column.add(strut(14));
+        column.add(buildServerSyncCard());
         column.add(strut(14));
         column.add(buildAboutCard());
         page.add(scroll(column), BorderLayout.CENTER);
@@ -675,12 +787,11 @@ public final class LauncherApp {
     private JPanel buildInstallationCard() {
         Card card = new Card(14);
         card.setLayout(new StackLayout(0));
-        card.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
+        card.setBorder(BorderFactory.createEmptyBorder(20, 22, 20, 22));
 
-        card.add(caption("GAME INSTALLATION"));
-        card.add(strut(4));
-        card.add(hint("Minecraft files are downloaded here on first play and cached locally."));
-        card.add(strut(12));
+        card.add(sectionTitle("Game installation",
+                "Minecraft files are downloaded here on first play and cached locally."));
+        card.add(strut(14));
 
         installDirField = new JTextField(settings.installDir(), 30);
         installDirField.setFont(font(Font.PLAIN, 12.5f));
@@ -690,11 +801,18 @@ public final class LauncherApp {
 
         JButton browse = button("Browse", false, this::chooseInstallDir);
         browse.setPreferredSize(new Dimension(104, 38));
+        JButton open = button("Open", false,
+                () -> openFolder(Path.of(installDirField.getText())));
+        open.setPreferredSize(new Dimension(84, 38));
 
         JPanel row = new JPanel(new BorderLayout(10, 0));
         row.setOpaque(false);
         row.add(installDirField, BorderLayout.CENTER);
-        row.add(browse, BorderLayout.EAST);
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        buttons.setOpaque(false);
+        buttons.add(open);
+        buttons.add(browse);
+        row.add(buttons, BorderLayout.EAST);
         card.add(row);
 
         return card;
@@ -703,18 +821,17 @@ public final class LauncherApp {
     private JPanel buildWindowCard() {
         Card card = new Card(14);
         card.setLayout(new StackLayout(0));
-        card.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
+        card.setBorder(BorderFactory.createEmptyBorder(20, 22, 20, 22));
 
-        card.add(caption("GAME WINDOW"));
-        card.add(strut(4));
-        card.add(hint("Memory allocation and the initial size of the Minecraft window."));
-        card.add(strut(12));
+        card.add(sectionTitle("Game window",
+                "Memory allocation and the initial size of the Minecraft window."));
+        card.add(strut(14));
 
         memoryField = styledSpinner(new SpinnerNumberModel(settings.memoryMb(), 1024, 16384, 512));
         widthField = styledSpinner(new SpinnerNumberModel(settings.windowWidth(), 640, 3840, 10));
         heightField = styledSpinner(new SpinnerNumberModel(settings.windowHeight(), 480, 2160, 10));
 
-        JPanel row = new JPanel(new GridLayout(1, 3, 18, 0));
+        JPanel row = new JPanel(new GridLayout(1, 3, 20, 0));
         row.setOpaque(false);
         row.add(labeled("Memory (MB)", memoryField));
         row.add(labeled("Window width", widthField));
@@ -724,28 +841,82 @@ public final class LauncherApp {
         return card;
     }
 
+    private JPanel buildServerSyncCard() {
+        Card card = new Card(14);
+        card.setLayout(new StackLayout(0));
+        card.setBorder(BorderFactory.createEmptyBorder(20, 22, 20, 22));
+
+        card.add(sectionTitle("Server mod sync",
+                "Carbon learns every mod channel a NeoForge server requires and installs matching "
+                        + "Modrinth projects automatically."));
+        card.add(strut(12));
+
+        JLabel detail = hint("The first Play on a new server performs a short discovery join. Later "
+                + "launches reuse the saved channel list for seven days. Use Sync mods on the Servers "
+                + "page to force a fresh check. Mods that are not published on Modrinth are listed in "
+                + "the sync report so you can add their jars manually.");
+        card.add(detail);
+        return card;
+    }
+
     private JPanel buildAboutCard() {
         Card card = new Card(14);
         card.setLayout(new StackLayout(0));
-        card.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
-        card.add(caption("ABOUT"));
-        card.add(strut(6));
+        card.setBorder(BorderFactory.createEmptyBorder(20, 22, 20, 22));
+        card.add(sectionTitle("About Carbon",
+                "A clean, independent Minecraft launcher with live mod support."));
+        card.add(strut(10));
 
         JTextArea note = new JTextArea("Java 21 is bundled with the Windows build, so no system Java is "
-                + "required. Mods installed from the in-game Fiber store live in the mods folder next to "
-                + "this installation.\n\nCarbon runs Fabric mods and NeoForge-aware mods through its own "
-                + "compatibility adapters.");
+                + "required. Fabric and NeoForge mods are isolated per server profile, and each profile "
+                + "keeps its own configs and world saves.\n\nCarbon is not affiliated with Mojang or "
+                + "Microsoft. Minecraft is a trademark of Mojang Synergies AB.");
         note.setEditable(false);
         note.setLineWrap(true);
         note.setWrapStyleWord(true);
         note.setForeground(MUTED);
         note.setFont(font(Font.PLAIN, 12f));
-        note.setRows(3);
+        note.setRows(4);
         note.setOpaque(false);
         note.setBorder(null);
         card.add(note);
+        card.add(strut(10));
 
+        JLabel link = new JLabel("<html><a style=\"color:#8fd06f\" href=\"\">github.com/evan5853twich-cloud/carbon</a></html>");
+        link.setFont(font(Font.PLAIN, 11.5f));
+        link.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        link.setAlignmentX(Component.LEFT_ALIGNMENT);
+        link.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent event) {
+                try {
+                    Desktop.getDesktop().browse(java.net.URI.create(
+                            "https://github.com/evan5853twich-cloud/carbon"));
+                } catch (Exception ignored) {
+                    // A missing browser must not break the launcher.
+                }
+            }
+        });
+        card.add(link);
         return card;
+    }
+
+    private JPanel sectionTitle(String title, String description) {
+        JPanel panel = new JPanel();
+        panel.setOpaque(false);
+        panel.setLayout(new StackLayout(0));
+        JLabel heading = new JLabel(title);
+        heading.setFont(display(15f));
+        heading.setForeground(TEXT);
+        heading.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel sub = new JLabel("<html>" + escapeHtml(description) + "</html>");
+        sub.setFont(font(Font.PLAIN, 11.5f));
+        sub.setForeground(MUTED);
+        sub.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(heading);
+        panel.add(strut(4));
+        panel.add(sub);
+        return panel;
     }
 
     private JPanel header(String title, String subtitle) {
@@ -754,7 +925,7 @@ public final class LauncherApp {
         panel.setLayout(new StackLayout(0));
         panel.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
         JLabel heading = new JLabel(title);
-        heading.setFont(font(Font.BOLD, 25f));
+        heading.setFont(display(26f));
         heading.setForeground(TEXT);
         heading.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel sub = new JLabel(subtitle);
@@ -762,7 +933,7 @@ public final class LauncherApp {
         sub.setForeground(MUTED);
         sub.setAlignmentX(Component.LEFT_ALIGNMENT);
         panel.add(heading);
-        panel.add(strut(4));
+        panel.add(strut(5));
         panel.add(sub);
         return panel;
     }
@@ -966,9 +1137,9 @@ public final class LauncherApp {
         final String version = profile == null
                 ? versionCombo.getSelectedItem().toString() : profile.minecraftVersion;
 
-        new SwingWorker<JoinFailure, String>() {
+        new SwingWorker<LaunchOutcome, String>() {
             @Override
-            protected JoinFailure doInBackground() throws Exception {
+            protected LaunchOutcome doInBackground() throws Exception {
                 MinecraftInstaller installer = new MinecraftInstaller(installRoot,
                         (stage, percent) -> publish("PROGRESS|" + percent + "|" + stage));
                 MinecraftInstaller.Result game = installer.install(version);
@@ -977,11 +1148,21 @@ public final class LauncherApp {
                 Path log;
                 Path workDir;
                 Process process;
+                ServerModSync.Result syncResult = null;
                 if (profile != null && profile.isNeoForge()) {
                     publish("PROGRESS|20|Installing NeoForge " + profile.loaderVersion);
                     NeoForgeInstaller neo = new NeoForgeInstaller(installRoot,
                             (stage, percent) -> publish("PROGRESS|" + percent + "|" + stage));
                     neo.install(profile.loaderVersion, profile.minecraftVersion);
+                    publish("PROGRESS|28|Matching server mods");
+                    syncResult = ServerModSync.sync(profile, installRoot, game, session,
+                            new ServerModSync.Options(false, settings.memoryMb(), 900, 600,
+                                    settings.sessionFile()),
+                            message -> publish("STATUS|" + message));
+                    if (!syncResult.installer().unresolved().isEmpty()
+                            && !confirmLaunchDespiteUnresolved(profile, syncResult)) {
+                        return new LaunchOutcome(null, syncResult, List.of(), true);
+                    }
                     publish("STATUS|Launching NeoForge " + profile.loaderVersion + "…");
                     NeoForgeLauncher.Command launch = new NeoForgeLauncher(installRoot, profile)
                             .build(session, settings.memoryMb(),
@@ -1035,8 +1216,21 @@ public final class LauncherApp {
                     profile.touch();
                     new ProfileStore(installRoot).save(profile);
                 }
+                List<String> missingChannels = detectMissingChannels(log);
+                if (!missingChannels.isEmpty() && profile != null && profile.isNeoForge()) {
+                    try {
+                        ChannelCatalog.mergeMissing(
+                                ChannelCatalog.cacheFile(profile, installRoot), missingChannels);
+                        publish("STATUS|Saved " + missingChannels.size()
+                                + " extra server channel(s) for the next sync.");
+                    } catch (Exception mergeError) {
+                        publish("STATUS|Could not save extra channels: "
+                                + rootMessage(mergeError));
+                    }
+                }
                 publish("STATUS|Minecraft exited (code " + exit + "). Log: " + log);
-                return detectJoinFailure(log);
+                return new LaunchOutcome(detectJoinFailure(log), syncResult,
+                        missingChannels, false);
             }
 
             @Override
@@ -1059,9 +1253,9 @@ public final class LauncherApp {
 
             @Override
             protected void done() {
-                JoinFailure failure = null;
+                LaunchOutcome outcome = null;
                 try {
-                    failure = get();
+                    outcome = get();
                 } catch (Exception e) {
                     progressBar.setValue(0);
                     setStatus("Could not start Carbon: " + rootMessage(e));
@@ -1075,10 +1269,59 @@ public final class LauncherApp {
                     markActivity("Ready", DIM);
                     frame.setVisible(true);
                     refreshServers();
-                    if (failure != null) offerNeoForgeProfile(failure, profile);
+                    if (outcome != null && !outcome.aborted()) {
+                        if (outcome.failure() != null) {
+                            offerNeoForgeProfile(outcome.failure(), profile);
+                        }
+                        if (!outcome.missingChannels().isEmpty()) {
+                            showExtraChannels(outcome.missingChannels());
+                        }
+                    }
+                }
+                // The in-game Carbon menu can ask for a different saved server.
+                // Consume that request only after the game has fully exited, then
+                // reuse the normal install/sync/launch path.
+                ServerProfile requested = consumeLaunchRequest(installRoot);
+                if (requested != null) {
+                    setStatus("Restarting into " + requested.displayName() + "…");
+                    SwingUtilities.invokeLater(() -> startProfile(requested));
                 }
             }
         }.execute();
+    }
+
+    /** Reads and removes a launch request written by the in-game Carbon menu. */
+    private static ServerProfile consumeLaunchRequest(Path installRoot) {
+        Path file = Path.of(System.getProperty("user.home"), ".carbon", "launch-request.json");
+        if (!Files.isRegularFile(file)) return null;
+        try {
+            JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            Files.deleteIfExists(file);
+            String requestedAt = json.has("requestedAt")
+                    ? json.get("requestedAt").getAsString() : "";
+            if (!requestedAt.isBlank()) {
+                try {
+                    if (java.time.Instant.parse(requestedAt)
+                            .isBefore(java.time.Instant.now().minusSeconds(180))) {
+                        return null;
+                    }
+                } catch (Exception ignored) {
+                    // A malformed timestamp should not block a recent request.
+                }
+            }
+            String id = json.has("profileId") ? json.get("profileId").getAsString() : "";
+            if (id.isBlank()) return null;
+            return new ProfileStore(installRoot).loadAll().stream()
+                    .filter(profile -> profile.id.equals(id))
+                    .findFirst().orElse(null);
+        } catch (Exception ignored) {
+            try {
+                Files.deleteIfExists(file);
+            } catch (IOException ignoredAgain) {
+                // Nothing else to do; the normal launcher screen is still usable.
+            }
+            return null;
+        }
     }
 
     private MicrosoftAuth.Session ensureSession(Consumer<String> status) throws Exception {
@@ -1100,6 +1343,9 @@ public final class LauncherApp {
         command.add(javaBinary());
         command.add("-Xmx" + settings.memoryMb() + "M");
         command.add("-Dcarbon.app.dir=" + System.getProperty("carbon.app.dir", "."));
+        command.add("-Dcarbon.installDir=" + installRoot);
+        command.add("-Dcarbon.profile.id=" + (profile == null ? "" : profile.id));
+        command.add("-Dcarbon.profile.address=" + (profile == null ? "" : profile.address));
         command.add("-cp");
         command.add(carbonClasspath());
         command.add("dev.carbon.launcher.CarbonLauncher");
@@ -1250,6 +1496,8 @@ public final class LauncherApp {
         ServerProfile profile = serverList == null ? null : serverList.getSelectedValue();
         boolean enabled = profile != null && !busy.get();
         if (serverPlayButton != null) serverPlayButton.setEnabled(enabled);
+        if (serverSyncButton != null) serverSyncButton.setEnabled(enabled
+                && profile != null && profile.isNeoForge());
         if (serverDetail == null) return;
         if (profile == null) {
             serverDetail.setText(" ");
@@ -1295,6 +1543,119 @@ public final class LauncherApp {
         } catch (IOException e) {
             setStatus("Could not open the profile's mods folder: " + rootMessage(e));
         }
+    }
+
+    private void syncSelectedMods() {
+        ServerProfile profile = serverList.getSelectedValue();
+        if (profile == null) {
+            setStatus("Select a server profile first.");
+            return;
+        }
+        if (!profile.isNeoForge()) {
+            JOptionPane.showMessageDialog(frame,
+                    "Automatic mod sync uses the NeoForge channel handshake.\n"
+                            + "This profile uses " + profile.loaderLabel() + ".",
+                    "NeoForge only", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        if (!busy.compareAndSet(false, true)) return;
+        saveSettingsSilently();
+        playButton.setEnabled(false);
+        accountButton.setEnabled(false);
+        if (serverPlayButton != null) serverPlayButton.setEnabled(false);
+        if (serverSyncButton != null) serverSyncButton.setEnabled(false);
+        markActivity("Syncing mods", ACCENT);
+        setStatus("Checking Minecraft files…");
+
+        final Path installRoot = settings.installPath();
+        new SwingWorker<ServerModSync.Result, String>() {
+            @Override
+            protected ServerModSync.Result doInBackground() throws Exception {
+                MinecraftInstaller installer = new MinecraftInstaller(installRoot,
+                        (stage, percent) -> publish("PROGRESS|" + percent + "|" + stage));
+                MinecraftInstaller.Result game = installer.install(profile.minecraftVersion);
+                ensureSession(message -> publish("STATUS|" + message));
+                return ServerModSync.sync(profile, installRoot, game, session,
+                        new ServerModSync.Options(true, settings.memoryMb(), 900, 600,
+                                settings.sessionFile()),
+                        message -> publish("STATUS|" + message));
+            }
+
+            @Override
+            protected void process(List<String> chunks) {
+                for (String chunk : chunks) {
+                    if (chunk.startsWith("PROGRESS|")) {
+                        String[] parts = chunk.split("\\|", 3);
+                        try {
+                            progressBar.setValue(Integer.parseInt(parts[1]));
+                        } catch (NumberFormatException ignored) {
+                            // Status text still updates.
+                        }
+                        markActivity("Syncing mods", ACCENT);
+                        setStatus(parts[2]);
+                    } else if (chunk.startsWith("STATUS|")) {
+                        setStatus(chunk.substring("STATUS|".length()));
+                    }
+                }
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    ServerModSync.Result result = get();
+                    refreshServers();
+                    showSyncReport(profile, result);
+                } catch (Exception e) {
+                    setStatus("Mod sync failed: " + rootMessage(e));
+                    JOptionPane.showMessageDialog(frame, rootMessage(e), "Mod sync failed",
+                            JOptionPane.ERROR_MESSAGE);
+                } finally {
+                    busy.set(false);
+                    updateServerSelection();
+                    playButton.setEnabled(true);
+                    accountButton.setEnabled(true);
+                    markActivity("Ready", DIM);
+                }
+            }
+        }.execute();
+    }
+
+    private boolean confirmLaunchDespiteUnresolved(ServerProfile profile,
+                                                   ServerModSync.Result result) {
+        return SyncReportDialog.show(frame, profile, result, true);
+    }
+
+    private void showSyncReport(ServerProfile profile, ServerModSync.Result result) {
+        SyncReportDialog.show(frame, profile, result, false);
+    }
+
+    private void showExtraChannels(List<String> channels) {
+        Set<String> namespaces = new java.util.TreeSet<>();
+        for (String id : channels) {
+            int colon = id.indexOf(':');
+            if (colon > 0) namespaces.add(id.substring(0, colon));
+        }
+        String text = "The server reported channels that were still missing from the client:\n\n"
+                + String.join(", ", namespaces)
+                + "\n\nCarbon saved these channels. Press \"Sync mods\" to try installing "
+                + "the matching mods before playing again.";
+        JOptionPane.showMessageDialog(frame, reportPane(text), "Extra server channels",
+                JOptionPane.WARNING_MESSAGE);
+    }
+
+    private static JScrollPane reportPane(String text) {
+        JTextArea area = new JTextArea(text);
+        area.setEditable(false);
+        area.setLineWrap(true);
+        area.setWrapStyleWord(true);
+        area.setBackground(CARD);
+        area.setForeground(TEXT);
+        area.setFont(new Font(UI_FONT, Font.PLAIN, 12));
+        area.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        JScrollPane pane = new JScrollPane(area);
+        pane.setPreferredSize(new Dimension(620, 360));
+        pane.setBorder(BorderFactory.createLineBorder(STROKE));
+        return pane;
     }
 
     private void removeSelectedServer() {
@@ -1494,6 +1855,9 @@ public final class LauncherApp {
 
     private record JoinFailure(String address, String neoForgeVersion) {}
 
+    private record LaunchOutcome(JoinFailure failure, ServerModSync.Result sync,
+                                 List<String> missingChannels, boolean aborted) {}
+
     private static JoinFailure detectJoinFailure(Path log) {
         if (log == null || !Files.isRegularFile(log)) return null;
         Pattern connecting = Pattern.compile("Connecting to ([^,\\s]+), (\\d+)");
@@ -1518,6 +1882,24 @@ public final class LauncherApp {
             return failure;
         }
         return failure;
+    }
+
+    private static List<String> detectMissingChannels(Path log) {
+        if (log == null || !Files.isRegularFile(log)) return List.of();
+        Pattern failed = Pattern.compile("Channel \\[([^\\]]+)] failed to connect");
+        List<String> channels = new ArrayList<>();
+        try {
+            for (String line : Files.readAllLines(log, StandardCharsets.UTF_8)) {
+                if (!line.contains("failed to connect")) continue;
+                Matcher matcher = failed.matcher(line);
+                if (!matcher.find()) continue;
+                String id = matcher.group(1);
+                if (id.contains(":") && !channels.contains(id)) channels.add(id);
+            }
+        } catch (Exception ignored) {
+            return channels;
+        }
+        return channels;
     }
 
     private void offerNeoForgeProfile(JoinFailure failure, ServerProfile launched) {
@@ -1706,23 +2088,6 @@ public final class LauncherApp {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
-    private static Font font(int style, float size) {
-        return new Font(UI_FONT, style, 12).deriveFont(size);
-    }
-
-    private static String pickFont(String... candidates) {
-        try {
-            Set<String> available = new HashSet<>(List.of(
-                    GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames()));
-            for (String candidate : candidates) {
-                if (available.contains(candidate)) return candidate;
-            }
-        } catch (Throwable ignored) {
-            // Fall through to a logical font.
-        }
-        return Font.SANS_SERIF;
-    }
-
     private static List<Image> windowIcons() {
         List<Image> icons = new ArrayList<>();
         for (int size : new int[]{32, 64, 128, 256}) {
@@ -1868,22 +2233,22 @@ public final class LauncherApp {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             int width = getWidth();
             int height = getHeight();
-            float arc = 10f;
+            float arc = 8f;
             if (primary) {
-                Color fill = !isEnabled() ? new Color(0x2C3A32)
+                Color fill = !isEnabled() ? new Color(0x2F3A2C)
                         : getModel().isPressed() ? ACCENT_PRESS
                         : getModel().isRollover() ? ACCENT_HOVER : ACCENT;
                 g2.setColor(fill);
                 g2.fill(new RoundRectangle2D.Float(0, 0, width, height, arc, arc));
-                setForegroundQuietly(isEnabled() ? ON_ACCENT : new Color(0x7E8C84));
+                setForegroundQuietly(isEnabled() ? ON_ACCENT : new Color(0x7D8B78));
             } else {
-                Color fill = !isEnabled() ? new Color(0x1A1F25)
-                        : getModel().isPressed() ? new Color(0x262D36)
-                        : getModel().isRollover() ? new Color(0x232A32) : new Color(0x1D2229);
+                Color fill = !isEnabled() ? new Color(0x242529)
+                        : getModel().isPressed() ? new Color(0x33353A)
+                        : getModel().isRollover() ? new Color(0x303237) : CARD_RAISED;
                 g2.setColor(fill);
                 g2.fill(new RoundRectangle2D.Float(0, 0, width, height, arc, arc));
                 g2.setColor(getModel().isRollover() && isEnabled()
-                        ? new Color(0x3A434E) : STROKE);
+                        ? new Color(0x4A4C52) : STROKE);
                 g2.setStroke(new BasicStroke(1f));
                 g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, width - 1f, height - 1f, arc, arc));
                 setForegroundQuietly(isEnabled() ? TEXT : DIM);
@@ -1907,17 +2272,18 @@ public final class LauncherApp {
             this.card = card;
             this.glyph = glyph;
             setHorizontalAlignment(SwingConstants.LEFT);
-            setFont(font(Font.BOLD, 13.5f));
+            setFont(font(Font.BOLD, 12.5f));
             setFocusPainted(false);
             setBorderPainted(false);
             setContentAreaFilled(false);
             setOpaque(false);
             setRolloverEnabled(true);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setBorder(BorderFactory.createEmptyBorder(0, 46, 0, 14));
-            setPreferredSize(new Dimension(204, 42));
-            setMaximumSize(new Dimension(Short.MAX_VALUE, 42));
-            setAlignmentX(Component.LEFT_ALIGNMENT);
+            setBorder(BorderFactory.createEmptyBorder(0, 34, 0, 16));
+            int textWidth = getFontMetrics(getFont()).stringWidth(label);
+            setPreferredSize(new Dimension(textWidth + 52, 68));
+            setMaximumSize(new Dimension(textWidth + 52, 68));
+            setAlignmentY(Component.CENTER_ALIGNMENT);
             addActionListener(event -> showCard(card));
             navButtons.add(this);
         }
@@ -1934,18 +2300,18 @@ public final class LauncherApp {
             int width = getWidth();
             int height = getHeight();
             boolean hover = getModel().isRollover();
-            if (selected || hover) {
-                g2.setColor(selected ? ACCENT_TINT : new Color(0x1B2027));
-                g2.fill(new RoundRectangle2D.Float(6, 3, width - 12, height - 6, 10, 10));
+            if (hover && !selected) {
+                g2.setColor(new Color(255, 255, 255, 10));
+                g2.fillRect(6, 12, width - 12, height - 24);
             }
             if (selected) {
                 g2.setColor(ACCENT);
-                g2.fill(new RoundRectangle2D.Float(9, (height - 18) / 2f, 3, 18, 3, 3));
+                g2.fill(new RoundRectangle2D.Float(8, height - 3f, width - 16, 3, 3, 3));
             }
-            Color foreground = selected ? ACCENT : hover ? TEXT : MUTED;
+            Color foreground = selected ? TEXT : hover ? TEXT : MUTED;
             g2.setColor(foreground);
-            g2.translate(24, (height - 16) / 2f);
-            glyph.paint(g2, 16);
+            g2.translate(15, (height - 15) / 2f);
+            glyph.paint(g2, 15);
             g2.dispose();
             if (!foreground.equals(getForeground())) setForeground(foreground);
             super.paintComponent(g);
@@ -1967,7 +2333,7 @@ public final class LauncherApp {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             int width = getWidth();
             int height = getHeight();
-            g2.setColor(new Color(0x232A32));
+            g2.setColor(new Color(0x2C2D31));
             g2.fill(new RoundRectangle2D.Float(0, 0, width, height, height, height));
             int value = getValue();
             if (value > 0) {
@@ -1982,13 +2348,14 @@ public final class LauncherApp {
     private static final class ModRow extends JPanel implements ListCellRenderer<ModEntry> {
         private final JLabel name = new JLabel();
         private final JLabel detail = new JLabel();
-        private final JLabel badge = new JLabel();
+        private final TagLabel badge = new TagLabel();
         private boolean selected;
+        private boolean enabled = true;
 
         ModRow() {
             super(new BorderLayout(12, 0));
             setOpaque(false);
-            setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16));
+            setBorder(BorderFactory.createEmptyBorder(9, 74, 9, 18));
 
             JPanel text = new JPanel();
             text.setOpaque(false);
@@ -2000,24 +2367,27 @@ public final class LauncherApp {
             detail.setForeground(MUTED);
             detail.setAlignmentX(Component.LEFT_ALIGNMENT);
             text.add(name);
-            text.add(strut(2));
+            text.add(strut(3));
             text.add(detail);
             add(text, BorderLayout.CENTER);
 
-            badge.setFont(font(Font.BOLD, 9.5f));
-            badge.setForeground(ACCENT);
-            badge.setHorizontalAlignment(SwingConstants.RIGHT);
+            badge.setAlignmentX(Component.RIGHT_ALIGNMENT);
             add(badge, BorderLayout.EAST);
         }
 
         @Override
         public Component getListCellRendererComponent(JList<? extends ModEntry> list, ModEntry entry,
                                                       int index, boolean isSelected, boolean cellHasFocus) {
+            enabled = entry.enabled();
             name.setText(entry.name());
-            name.setForeground(entry.enabled() ? TEXT : DIM);
+            name.setForeground(enabled ? TEXT : DIM);
             detail.setText(entry.detail());
-            badge.setText(entry.enabled() ? "ENABLED" : "DISABLED");
-            badge.setForeground(entry.enabled() ? ACCENT : DIM);
+            badge.setText(enabled ? "ENABLED" : "DISABLED");
+            if (enabled) {
+                badge.setTint(ACCENT_TINT, ACCENT);
+            } else {
+                badge.setTint(new Color(255, 255, 255, 16), DIM);
+            }
             selected = isSelected;
             return this;
         }
@@ -2030,13 +2400,27 @@ public final class LauncherApp {
             int height = getHeight();
             if (selected) {
                 g2.setColor(ACCENT_TINT);
-                g2.fill(new RoundRectangle2D.Float(6, 3, width - 12, height - 6, 10, 10));
+                g2.fill(new RoundRectangle2D.Float(6, 3, width - 12, height - 6, 12, 12));
                 g2.setColor(ACCENT);
-                g2.fill(new RoundRectangle2D.Float(6, (height - 20) / 2f, 3, 20, 3, 3));
+                g2.fill(new RoundRectangle2D.Float(6, (height - 22) / 2f, 3, 22, 3, 3));
             } else {
                 g2.setColor(STROKE_SOFT);
-                g2.drawLine(16, height - 1, width - 16, height - 1);
+                g2.drawLine(20, height - 1, width - 20, height - 1);
             }
+
+            int size = 42;
+            int x = 18;
+            int y = (height - size) / 2;
+            g2.setColor(enabled ? new Color(0x2E4B28) : new Color(0x32343A));
+            g2.fill(new RoundRectangle2D.Float(x, y, size, size, 10, 10));
+            g2.setColor(enabled ? ACCENT : DIM);
+            g2.setStroke(new BasicStroke(1.3f));
+            g2.draw(new RoundRectangle2D.Float(x + size * 0.30f, y + size * 0.40f,
+                    size * 0.40f, size * 0.34f, 3, 3));
+            g2.fillRect((int) (x + size * 0.33f), (int) (y + size * 0.28f),
+                    (int) (size * 0.34f), (int) (size * 0.09f));
+            g2.drawLine((int) (x + size * 0.40f), (int) (y + size * 0.56f),
+                    (int) (x + size * 0.60f), (int) (y + size * 0.56f));
             g2.dispose();
             super.paintComponent(g);
         }
@@ -2045,44 +2429,64 @@ public final class LauncherApp {
     private final class ServerRow extends JPanel implements ListCellRenderer<ServerProfile> {
         private final JLabel name = new JLabel();
         private final JLabel detail = new JLabel();
-        private final JLabel badge = new JLabel();
+        private final TagLabel badge = new TagLabel();
+        private final JLabel meta = new JLabel();
+        private ServerProfile profile;
         private boolean selected;
 
         ServerRow() {
             super(new BorderLayout(12, 0));
             setOpaque(false);
-            setBorder(BorderFactory.createEmptyBorder(11, 16, 11, 16));
+            setBorder(BorderFactory.createEmptyBorder(10, 78, 10, 18));
 
             JPanel text = new JPanel();
             text.setOpaque(false);
             text.setLayout(new StackLayout(0));
-            name.setFont(font(Font.BOLD, 13.5f));
+            name.setFont(font(Font.BOLD, 14f));
             name.setForeground(TEXT);
             name.setAlignmentX(Component.LEFT_ALIGNMENT);
-            detail.setFont(font(Font.PLAIN, 11f));
+            detail.setFont(font(Font.PLAIN, 11.5f));
             detail.setForeground(MUTED);
             detail.setAlignmentX(Component.LEFT_ALIGNMENT);
             text.add(name);
-            text.add(strut(3));
+            text.add(strut(4));
             text.add(detail);
             add(text, BorderLayout.CENTER);
 
-            badge.setFont(font(Font.BOLD, 9.5f));
-            badge.setForeground(ACCENT);
-            badge.setHorizontalAlignment(SwingConstants.RIGHT);
-            add(badge, BorderLayout.EAST);
+            JPanel right = new JPanel();
+            right.setOpaque(false);
+            right.setLayout(new StackLayout(3));
+            badge.setAlignmentX(Component.RIGHT_ALIGNMENT);
+            meta.setFont(font(Font.PLAIN, 10.5f));
+            meta.setForeground(DIM);
+            meta.setHorizontalAlignment(SwingConstants.RIGHT);
+            meta.setAlignmentX(Component.RIGHT_ALIGNMENT);
+            right.add(badge);
+            right.add(meta);
+            add(right, BorderLayout.EAST);
         }
 
         @Override
         public Component getListCellRendererComponent(JList<? extends ServerProfile> list,
-                                                      ServerProfile profile, int index,
+                                                      ServerProfile value, int index,
                                                       boolean isSelected, boolean cellHasFocus) {
-            name.setText(profile.displayName());
-            detail.setText(profile.address + "  ·  " + profile.loaderLabel()
-                    + "  ·  MC " + profile.minecraftVersion + "  ·  "
-                    + countJars(profile.modsDir(settings.installPath())) + " mods");
-            badge.setText(profile.loader == null ? "VANILLA" : profile.loader.toUpperCase(Locale.ROOT));
-            badge.setForeground(profile.isNeoForge() ? ACCENT : profile.isFabric() ? new Color(0xE0B25C) : MUTED);
+            profile = value;
+            name.setText(value.displayName());
+            String played = value.lastPlayedAt == null || value.lastPlayedAt.isBlank()
+                    ? "never played" : "played " + value.lastPlayedAt.substring(0,
+                    Math.min(10, value.lastPlayedAt.length()));
+            detail.setText(value.address + "   ·   " + played);
+            badge.setText(value.loader == null ? "VANILLA" : value.loader.toUpperCase(Locale.ROOT));
+            if (value.isNeoForge()) {
+                badge.setTint(ACCENT_TINT, ACCENT);
+            } else if (value.isFabric()) {
+                badge.setTint(new Color(216, 163, 60, 42), GOLD);
+            } else {
+                badge.setTint(new Color(255, 255, 255, 18), MUTED);
+            }
+            int mods = countJars(value.modsDir(settings.installPath()));
+            meta.setText("MC " + value.minecraftVersion + "  ·  " + mods
+                    + (mods == 1 ? " mod" : " mods"));
             selected = isSelected;
             return this;
         }
@@ -2095,13 +2499,67 @@ public final class LauncherApp {
             int height = getHeight();
             if (selected) {
                 g2.setColor(ACCENT_TINT);
-                g2.fill(new RoundRectangle2D.Float(6, 3, width - 12, height - 6, 10, 10));
+                g2.fill(new RoundRectangle2D.Float(6, 3, width - 12, height - 6, 12, 12));
                 g2.setColor(ACCENT);
-                g2.fill(new RoundRectangle2D.Float(6, (height - 22) / 2f, 3, 22, 3, 3));
+                g2.fill(new RoundRectangle2D.Float(6, (height - 24) / 2f, 3, 24, 3, 3));
             } else {
                 g2.setColor(STROKE_SOFT);
-                g2.drawLine(16, height - 1, width - 16, height - 1);
+                g2.drawLine(20, height - 1, width - 20, height - 1);
             }
+
+            int size = 48;
+            int x = 18;
+            int y = (height - size) / 2;
+            Color top = ACCENT_HOVER;
+            Color bottom = ACCENT_PRESS;
+            if (profile != null && profile.isFabric()) {
+                top = new Color(0xE0B25C);
+                bottom = new Color(0xB07F28);
+            } else if (profile != null && !profile.isNeoForge()) {
+                top = new Color(0x50535A);
+                bottom = new Color(0x35373C);
+            }
+            g2.setPaint(new GradientPaint(x, y, top, x + size, y + size, bottom));
+            g2.fill(new RoundRectangle2D.Float(x, y, size, size, 12, 12));
+            g2.setColor(new Color(255, 255, 255, 30));
+            g2.draw(new RoundRectangle2D.Float(x + 0.5f, y + 0.5f, size - 1f, size - 1f, 12, 12));
+            g2.setColor(Color.WHITE);
+            g2.setFont(display(20f));
+            String letter = profile == null || profile.displayName().isBlank()
+                    ? "?" : profile.displayName().substring(0, 1).toUpperCase(Locale.ROOT);
+            FontMetrics metrics = g2.getFontMetrics();
+            g2.drawString(letter, x + (size - metrics.stringWidth(letter)) / 2f,
+                    y + (size - metrics.getHeight()) / 2f + metrics.getAscent());
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    private static final class TagLabel extends JLabel {
+        private Color tint = ACCENT_TINT;
+        private Color textColor = ACCENT;
+
+        TagLabel() {
+            setOpaque(false);
+            setFont(font(Font.BOLD, 9f));
+            setBorder(BorderFactory.createEmptyBorder(3, 9, 3, 9));
+            setHorizontalAlignment(SwingConstants.CENTER);
+            setForeground(textColor);
+        }
+
+        void setTint(Color tint, Color textColor) {
+            this.tint = tint;
+            this.textColor = textColor;
+            setForeground(textColor);
+            repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(tint);
+            g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), 9, 9));
             g2.dispose();
             super.paintComponent(g);
         }
@@ -2327,7 +2785,7 @@ public final class LauncherApp {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(new Color(0x232A32));
+            g2.setColor(new Color(0x2B2C31));
             int height = getHeight();
             g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), height, height, height));
             g2.dispose();
@@ -2361,6 +2819,193 @@ public final class LauncherApp {
             g2.translate((size - iconSize) / 2f, (size - iconSize) / 2f);
             glyph.paint(g2, iconSize);
             g2.dispose();
+        }
+    }
+
+    /**
+     * A small blocky panorama painted in code: dusk sky, square sun, clouds,
+     * stepped hills and a grass horizon. No game assets are redistributed, but
+     * the silhouette is instantly recognisable as Minecraft.
+     */
+    private static final class HeroArt extends JPanel {
+        private static final Color SKY_TOP = new Color(0x21384F);
+        private static final Color SKY_MID = new Color(0x3D6484);
+        private static final Color SKY_LOW = new Color(0x7E9C9E);
+        private static final Color SUN = new Color(0xF6E9BD);
+
+        HeroArt() {
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int width = getWidth();
+            int height = getHeight();
+            RoundRectangle2D clip = new RoundRectangle2D.Float(0, 0, width, height, 16, 16);
+            g2.clip(clip);
+
+            g2.setPaint(new GradientPaint(0, 0, SKY_TOP, 0, height * 0.82f, SKY_LOW));
+            g2.fillRect(0, 0, width, height);
+
+            int sun = Math.max(30, height / 9);
+            int sunX = (int) (width * 0.79);
+            int sunY = (int) (height * 0.15);
+            g2.setColor(new Color(246, 233, 189, 26));
+            g2.fillRect(sunX - sun / 2, sunY - sun / 2, sun * 2, sun * 2);
+            g2.setColor(new Color(246, 233, 189, 46));
+            g2.fillRect(sunX - sun / 4, sunY - sun / 4, sun + sun / 2, sun + sun / 2);
+            g2.setColor(SUN);
+            g2.fillRect(sunX, sunY, sun, sun);
+
+            java.util.Random stars = new java.util.Random(41);
+            g2.setColor(new Color(255, 255, 255, 55));
+            for (int i = 0; i < 46; i++) {
+                int x = stars.nextInt(Math.max(1, width));
+                int y = stars.nextInt(Math.max(1, (int) (height * 0.46)));
+                int size = stars.nextInt(3) == 0 ? 2 : 1;
+                g2.fillRect(x, y, size, size);
+            }
+
+            paintCloud(g2, width * 0.08, height * 0.18, height * 0.036, 3);
+            paintCloud(g2, width * 0.38, height * 0.10, height * 0.030, 8);
+            paintCloud(g2, width * 0.62, height * 0.24, height * 0.026, 15);
+
+            paintRidge(g2, width, height, 0.64, 0.075, new Color(0x3A5866), 18, 5);
+            paintRidge(g2, width, height, 0.72, 0.095, new Color(0x2C4852), 13, 11);
+
+            int ground = (int) (height * 0.79);
+            paintTree(g2, (int) (width * 0.055), ground, height);
+            paintTree(g2, (int) (width * 0.93), ground, height);
+            g2.setColor(new Color(0x4F7C3C));
+            g2.fillRect(0, ground, width, Math.max(8, height / 40));
+            g2.setColor(new Color(0x3A5C2E));
+            g2.fillRect(0, ground + Math.max(8, height / 40), width, Math.max(5, height / 64));
+            g2.setColor(new Color(0x3A2F24));
+            g2.fillRect(0, ground + Math.max(13, height / 40 + height / 64),
+                    width, height - ground);
+
+            java.util.Random blocks = new java.util.Random(7);
+            for (int i = 0; i < 110; i++) {
+                int x = blocks.nextInt(Math.max(1, width));
+                int y = ground + blocks.nextInt(Math.max(1, height - ground));
+                int size = 2 + blocks.nextInt(5);
+                g2.setColor(blocks.nextBoolean()
+                        ? new Color(0, 0, 0, 22) : new Color(255, 255, 255, 10));
+                g2.fillRect(x, y, size, size);
+            }
+
+            g2.setPaint(new GradientPaint(0, height * 0.30f, new Color(7, 9, 11, 0),
+                    0, height, new Color(7, 9, 11, 234)));
+            g2.fillRect(0, 0, width, height);
+            g2.setPaint(new GradientPaint(0, 0, new Color(0, 0, 0, 52),
+                    width * 0.26f, 0, new Color(0, 0, 0, 0)));
+            g2.fillRect(0, 0, width, height);
+
+            g2.setColor(STROKE);
+            g2.setStroke(new BasicStroke(1f));
+            g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, width - 1f, height - 1f, 16, 16));
+            g2.dispose();
+            super.paintComponent(g);
+        }
+
+        private static void paintCloud(Graphics2D g2, double x, double y, double unit, int seed) {
+            java.util.Random random = new java.util.Random(seed);
+            int size = Math.max(4, (int) unit);
+            int baseX = (int) x;
+            int baseY = (int) y;
+            g2.setColor(new Color(255, 255, 255, 54));
+            int blocks = 4 + random.nextInt(4);
+            for (int i = 0; i < blocks; i++) {
+                int w = size * (2 + random.nextInt(3));
+                int h = size * (1 + random.nextInt(2));
+                int bx = baseX + random.nextInt(size * 5);
+                int by = baseY + random.nextInt(size * 2);
+                g2.fillRect(bx, by, w, h);
+            }
+            g2.setColor(new Color(255, 255, 255, 22));
+            g2.fillRect(baseX, baseY + size * 3, size * 7, size);
+        }
+
+        private static void paintRidge(Graphics2D g2, int width, int height, double base,
+                                       double amplitude, Color color, int step, int seed) {
+            java.util.Random random = new java.util.Random(seed);
+            int baseline = (int) (height * base);
+            Path2D.Double path = new Path2D.Double();
+            path.moveTo(0, height);
+            for (int x = 0; x <= width + step; x += step) {
+                double wave = Math.sin(x / (width * 0.105) + seed) * amplitude * height;
+                int y = (int) (baseline - wave - random.nextInt(Math.max(1, (int) (height * 0.02))));
+                path.lineTo(x, y);
+                path.lineTo(x + step, y);
+            }
+            path.lineTo(width, height);
+            path.closePath();
+            g2.setColor(color);
+            g2.fill(path);
+        }
+
+        private static void paintTree(Graphics2D g2, int x, int ground, int height) {
+            int unit = Math.max(3, height / 78);
+            g2.setColor(new Color(0x2A241C));
+            g2.fillRect(x, ground - unit * 9, unit * 2, unit * 10);
+            g2.setColor(new Color(0x2F5630));
+            g2.fillRect(x - unit * 4, ground - unit * 27, unit * 10, unit * 5);
+            g2.fillRect(x - unit * 5, ground - unit * 32, unit * 12, unit * 6);
+            g2.fillRect(x - unit * 3, ground - unit * 37, unit * 8, unit * 6);
+        }
+    }
+
+    private static final class HeroTitle extends JLabel {
+        private boolean subtitle;
+
+        HeroTitle(String text) {
+            super(text);
+            setOpaque(false);
+            setForeground(Color.WHITE);
+        }
+
+        void setSubtitle(boolean subtitle) {
+            this.subtitle = subtitle;
+            setForeground(new Color(255, 255, 255, subtitle ? 200 : 255));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                    RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.setFont(getFont());
+            FontMetrics metrics = g2.getFontMetrics();
+            String text = getText();
+            int y = (getHeight() - metrics.getHeight()) / 2 + metrics.getAscent();
+            if (!subtitle) {
+                g2.setColor(new Color(0, 0, 0, 120));
+                g2.drawString(text, 1, y + 1);
+            }
+            g2.setColor(getForeground());
+            g2.drawString(text, 0, y);
+            g2.dispose();
+        }
+    }
+
+    private static final class GlassBar extends JPanel {
+        GlassBar() {
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(new Color(10, 12, 14, 155));
+            g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), 12, 12));
+            g2.setColor(new Color(255, 255, 255, 28));
+            g2.setStroke(new BasicStroke(1f));
+            g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, getWidth() - 1f, getHeight() - 1f, 12, 12));
+            g2.dispose();
+            super.paintComponent(g);
         }
     }
 }

@@ -49,6 +49,9 @@ public final class FabricLauncher {
         List<String> command = new ArrayList<>();
         command.add(javaBinary());
         command.add("-Xmx" + Math.max(1024, memoryMb) + "M");
+        command.add("-Dcarbon.installDir=" + root);
+        command.add("-Dcarbon.profile.id=" + profile.id);
+        command.add("-Dcarbon.profile.address=" + profile.address);
         JsonObject arguments = fabricJson.getAsJsonObject("arguments");
         JsonArray jvm = arguments == null ? null : arguments.getAsJsonArray("jvm");
         if (jvm != null) {

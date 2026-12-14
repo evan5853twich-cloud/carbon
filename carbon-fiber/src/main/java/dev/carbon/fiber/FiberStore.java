@@ -93,9 +93,8 @@ public final class FiberStore {
             ModrinthModels.Version chosen = preferLoader(versions);
             if (chosen.files().isEmpty()) return new Receipt("Version " + chosen.name() + " has no file", false);
 
-            // Hotwire brings libraries along automatically. Modrinth versions
-            // declare required dependencies by project id; optional and embedded
-            // dependencies are deliberately left alone.
+            // Modrinth versions declare required dependencies by project id;
+            // optional and embedded dependencies are deliberately left alone.
             for (ModrinthModels.Dependency dependency : chosen.dependencies()) {
                 String dependencyId = dependency.projectId();
                 if (!"required".equalsIgnoreCase(dependency.type())

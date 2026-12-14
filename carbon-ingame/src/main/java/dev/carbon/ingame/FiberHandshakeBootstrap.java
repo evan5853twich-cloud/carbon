@@ -948,6 +948,7 @@ public final class FiberHandshakeBootstrap {
             JsonObject root = readCache();
             JsonArray channels = cacheChannels(root);
             boolean changed = false;
+            int learned = 0;
             for (int i = 0; i < protocolCount; i++) {
                 int ordinal = buffer.readVarInt();
                 String protocol = protocolName(ordinal);
@@ -964,6 +965,7 @@ public final class FiberHandshakeBootstrap {
                     }
                     if (protocol == null) continue;
                     ensureCodec(id);
+                    learned++;
                     JsonObject entry = findEntry(channels, id, protocol);
                     if (entry == null) {
                         entry = new JsonObject();
@@ -980,9 +982,13 @@ public final class FiberHandshakeBootstrap {
                     }
                 }
             }
-            if (changed) {
+            if (learned > 0) {
+                // Save even when every version already matched the bundled
+                // catalogue. The discovery join relies on the cache file and
+                // this marker to know that the full channel list arrived.
                 saveCache(root);
-                LOG.info("Saved authoritative channel versions from neoforge:network");
+                LOG.info("Saved authoritative channel versions from neoforge:network ("
+                        + learned + " entries" + (changed ? ", updated" : "") + ")");
             }
         } catch (Exception e) {
             LOG.warn("Could not read negotiated network payload: " + e.getMessage());

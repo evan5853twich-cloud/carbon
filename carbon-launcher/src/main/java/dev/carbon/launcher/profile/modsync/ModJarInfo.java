@@ -32,7 +32,7 @@ import java.util.regex.Pattern;
  * can contain several mods. Scanning nested jars means Carbon can recognise
  * that, for example, Create already supplies Ponder.</p>
  */
-public record ModJarInfo(Set<String> modIds, String name, String version) {
+public record ModJarInfo(Set<String> modIds, Set<String> topLevelIds, String name, String version) {
     private static final Pattern TOML_MOD_ID = Pattern.compile(
             "(?m)^\\s*modId\\s*=\\s*[\"']([^\"']+)[\"']");
     private static final Pattern TOML_DISPLAY_NAME = Pattern.compile(
@@ -42,7 +42,7 @@ public record ModJarInfo(Set<String> modIds, String name, String version) {
     private static final int MAX_NESTING = 3;
 
     public static ModJarInfo empty() {
-        return new ModJarInfo(Set.of(), "", "");
+        return new ModJarInfo(Set.of(), Set.of(), "", "");
     }
 
     public static ModJarInfo read(Path jar) {
@@ -91,7 +91,7 @@ public record ModJarInfo(Set<String> modIds, String name, String version) {
         JarEntry fabric = file.getJarEntry("fabric.mod.json");
         if (fabric != null) {
             try (InputStream input = file.getInputStream(fabric)) {
-                readFabric(input.readAllBytes(), info);
+                readFabric(input.readAllBytes(), info, true);
             } catch (Exception ignored) {
                 // Try the NeoForge descriptor next.
             }
@@ -100,7 +100,7 @@ public record ModJarInfo(Set<String> modIds, String name, String version) {
         if (neoForge == null) neoForge = file.getJarEntry("META-INF/mods.toml");
         if (neoForge != null) {
             try (InputStream input = file.getInputStream(neoForge)) {
-                readToml(input.readAllBytes(), info);
+                readToml(input.readAllBytes(), info, true);
             } catch (Exception ignored) {
                 // A jar with no readable descriptor is simply not a mod.
             }
@@ -115,10 +115,10 @@ public record ModJarInfo(Set<String> modIds, String name, String version) {
                 if (entry.isDirectory()) continue;
                 String name = entry.getName();
                 if (name.equals("fabric.mod.json")) {
-                    readFabric(readAll(jar), info);
+                    readFabric(readAll(jar), info, false);
                 } else if (name.equals("META-INF/neoforge.mods.toml")
                         || name.equals("META-INF/mods.toml")) {
-                    readToml(readAll(jar), info);
+                    readToml(readAll(jar), info, false);
                 } else if (name.startsWith("META-INF/")
                         && name.toLowerCase(Locale.ROOT).endsWith(".jar")) {
                     byte[] nested = readAll(jar);
@@ -130,13 +130,13 @@ public record ModJarInfo(Set<String> modIds, String name, String version) {
         }
     }
 
-    private static void readFabric(byte[] bytes, MutableInfo info) {
+    private static void readFabric(byte[] bytes, MutableInfo info, boolean topLevel) {
         try {
             JsonElement parsed = JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8));
             if (!parsed.isJsonObject()) return;
             JsonObject json = parsed.getAsJsonObject();
             String id = string(json, "id");
-            if (id != null && !id.isBlank()) info.ids.add(id);
+            if (id != null && !id.isBlank()) info.add(id, topLevel);
             if (info.name.isBlank() && json.has("name") && json.get("name").isJsonPrimitive()) {
                 info.name = json.get("name").getAsString();
             }
@@ -145,7 +145,7 @@ public record ModJarInfo(Set<String> modIds, String name, String version) {
             }
             if (json.has("provides") && json.get("provides").isJsonArray()) {
                 for (JsonElement element : json.getAsJsonArray("provides")) {
-                    if (element.isJsonPrimitive()) info.ids.add(element.getAsString());
+                    if (element.isJsonPrimitive()) info.add(element.getAsString(), topLevel);
                 }
             }
         } catch (Exception ignored) {
@@ -153,7 +153,7 @@ public record ModJarInfo(Set<String> modIds, String name, String version) {
         }
     }
 
-    private static void readToml(byte[] bytes, MutableInfo info) {
+    private static void readToml(byte[] bytes, MutableInfo info, boolean topLevel) {
         try {
             String toml = new String(bytes, StandardCharsets.UTF_8);
             // Dependencies also use "modId"; stop before the first dependency table.
@@ -164,7 +164,7 @@ public record ModJarInfo(Set<String> modIds, String name, String version) {
                 String id = ids.group(1);
                 if (id != null && !id.isBlank() && !"minecraft".equals(id)
                         && !"neoforge".equals(id) && !"forge".equals(id) && !"java".equals(id)) {
-                    info.ids.add(id);
+                    info.add(id, topLevel);
                 }
             }
             if (info.name.isBlank()) {
@@ -197,11 +197,19 @@ public record ModJarInfo(Set<String> modIds, String name, String version) {
 
     private static final class MutableInfo {
         private final Set<String> ids = new LinkedHashSet<>();
+        private final Set<String> topLevelIds = new LinkedHashSet<>();
         private String name = "";
         private String version = "";
 
+        private void add(String id, boolean topLevel) {
+            if (id == null || id.isBlank()) return;
+            ids.add(id);
+            if (topLevel) topLevelIds.add(id);
+        }
+
         private ModJarInfo toInfo() {
-            return new ModJarInfo(Set.copyOf(ids), name == null ? "" : name, version == null ? "" : version);
+            return new ModJarInfo(Set.copyOf(ids), Set.copyOf(topLevelIds),
+                    name == null ? "" : name, version == null ? "" : version);
         }
     }
 }

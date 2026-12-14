@@ -144,6 +144,10 @@ public final class ChannelCatalog {
         return channels.size();
     }
 
+    public int namespaceCount() {
+        return namespaces().size();
+    }
+
     public boolean isEmpty() {
         return channels.isEmpty();
     }

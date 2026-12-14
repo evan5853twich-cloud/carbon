@@ -43,7 +43,7 @@ public final class FiberScreenBootstrap {
                     "net.minecraft.client.gui.screens.Screen", true, game);
 
             Object text = componentClass.getMethod("literal", String.class)
-                    .invoke(null, "Fiber");
+                    .invoke(null, "Carbon");
 
             // Button.builder(Component, onPress) — onPress is a functional interface.
             Class<?> onPress = Class.forName(
@@ -65,9 +65,9 @@ public final class FiberScreenBootstrap {
             Method addWidget = screenClass.getDeclaredMethod("addRenderableWidget", listener);
             addWidget.setAccessible(true);
             addWidget.invoke(titleScreen, button);
-            LOG.info("Fiber button added to the title screen");
+            LOG.info("Carbon menu button added to the title screen");
         } catch (Throwable failure) {
-            LOG.warn("Could not add Fiber title-screen button: " + failure);
+            LOG.warn("Could not add Carbon title-screen button: " + failure);
         }
     }
 
@@ -94,7 +94,7 @@ public final class FiberScreenBootstrap {
             openScreen(screen);
             return true;
         } catch (Throwable failure) {
-            LOG.warn("Could not handle Fiber key: " + failure);
+            LOG.warn("Could not handle Carbon menu key: " + failure);
             return false;
         }
     }
@@ -117,7 +117,10 @@ public final class FiberScreenBootstrap {
                     Class.forName("net.minecraft.client.gui.screens.Screen", true, game));
             setScreen.invoke(minecraft, screen);
         } catch (Throwable failure) {
-            LOG.warn("Could not open Fiber screen: " + failure);
+            LOG.warn("Could not open Carbon menu: " + failure);
+            Throwable cause = failure;
+            while (cause.getCause() != null) cause = cause.getCause();
+            cause.printStackTrace();
         }
     }
 
